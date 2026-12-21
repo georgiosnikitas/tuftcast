@@ -1,10 +1,11 @@
 # tufycast
 
-[![CodeQL: GitHub Security](https://img.shields.io/badge/CodeQL-GitHub-24292f)](https://github.com/github/codeql)
-[![Advanced Security: GitHub dashboard](https://img.shields.io/badge/Advanced%20Security-GitHub-24292f)](https://github.com/georgiosnikitas/tuftcast/security)
+[![CodeQL workflow status on main](https://github.com/georgiosnikitas/tuftcast/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main)](https://github.com/georgiosnikitas/tuftcast/actions/workflows/github-code-scanning/codeql)
+[![Advanced Security enabled](https://img.shields.io/badge/Advanced%20Security-enabled-brightgreen)](https://github.com/georgiosnikitas/tuftcast/security)
+[![Release workflow status](https://github.com/georgiosnikitas/tuftcast/actions/workflows/release.yml/badge.svg?event=push)](https://github.com/georgiosnikitas/tuftcast/actions/workflows/release.yml)
 [![Tests: unittest](https://img.shields.io/badge/Tests-unittest-blue)](tests/)
-[![Hardware: Pimoroni Tufty 2350](https://img.shields.io/badge/Hardware-Pimoroni%20Tufty%202350-c51a4a)](https://shop.pimoroni.com/products/tufty-2350)
-[![Programming language: Python (MicroPython)](https://img.shields.io/badge/Programming%20language-Python%20%28MicroPython%29-3776ab)](https://github.com/georgiosnikitas/tuftcast/languages)
+[![Hardware: Pimoroni Badgeware Tufty 2350](https://img.shields.io/badge/Hardware-Pimoroni%20Badgeware%20Tufty%202350-c51a4a)](https://shop.pimoroni.com/products/tufty-2350)
+[![Programming language: Python (MicroPython)](https://img.shields.io/badge/Programming%20language-Python%20%28MicroPython%29-3776ab)](tufycast/)
 [![Location: approximate IP geolocation](https://img.shields.io/badge/Location-approximate%20IP%20geolocation-5b8c5a)](#good-to-know)
 [![Weather: Open-Meteo](https://img.shields.io/badge/Weather-Open--Meteo-4a90e2)](https://open-meteo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
@@ -99,7 +100,7 @@ Edit `tufycast/config.py` on the badge:
 
 - **IP location is approximate.** It usually gets the right city, sometimes just the right region, and a VPN will move you. Use `PLACES` and button C if it's off.
 - Location is looked up with ipwho.is, falling back to geojs.io and ip-api.com. Places come from Open-Meteo's geocoder.
-- Built and checked against the real Open-Meteo and geolocation APIs and a desktop mock of the Badgeware drawing API, **not yet run on a physical badge**. If the frame rate feels low or any text sits a pixel or two off, that's the part to tune (the drawing code is in `tc_art.py` and `tc_pages.py`).
+- Installed and confirmed working on a physical Pimoroni **Badgeware Tufty 2350**. It uses the real Open-Meteo and geolocation APIs; the desktop mock of the Badgeware drawing API supports development and screen tests.
 
 ## Troubleshooting
 
