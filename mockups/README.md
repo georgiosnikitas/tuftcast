@@ -1,12 +1,12 @@
 # Mockups
 
-Every screen view of tufycast, 640×480 (the badge's 320×240 at 2×), including the extra views on each of its six navigation pages.
+Every screen view of tuftcast, 640×480 (the badge's 320×240 at 2×), including the extra views on each of its six navigation pages.
 
 ![Overview of the six navigation pages](overview.png)
 
 ## What these are
 
-The pictures are rendered from the app's real code (`tufycast/__init__.py`, `tc_pages.py`, `tc_art.py`) running against a desktop stand-in for the badge's drawing API, with a made-up forecast: Berlin, Friday 26 June 2026, 15:00, partly cloudy, 23°, rain coming in the evening. The numbers are sample data, not a real forecast.
+The pictures are rendered from the app's real code (`tuftcast/__init__.py`, `tc_pages.py`, `tc_art.py`) running against a desktop stand-in for the badge's drawing API, with a made-up forecast: Berlin, Friday 26 June 2026, 15:00, partly cloudy, 23°, rain coming in the evening. The numbers are sample data, not a real forecast.
 
 They are **not photos of the badge**. Shapes, gradients and layout are what the code draws, but the font rasteriser and the vignette are approximations, so on the device text may sit a pixel or two differently. They were rendered with Mona Sans Medium.
 

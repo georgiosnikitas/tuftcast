@@ -1,4 +1,4 @@
-"""Networking for tufycast: IP location, geocoding and the Open-Meteo forecast.
+"""Networking for tuftcast: IP location, geocoding and the Open-Meteo forecast.
 
 Every request is a generator, so the UI keeps animating while the badge waits
 for the network. Drive one with `next()` once per frame, or compose them with

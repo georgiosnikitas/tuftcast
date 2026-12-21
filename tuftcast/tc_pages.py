@@ -1,4 +1,4 @@
-"""Screens and chrome for tufycast. Every page draws into the body area
+"""Screens and chrome for tuftcast. Every page draws into the body area
 (x 12..298, y 32..212) and is handed a Ctx describing what to show."""
 
 import math
@@ -275,7 +275,7 @@ def wrap(text, size, max_w, max_lines=2):
 
 def splash(status, t):
     icon(td.PARTLY, True, 160, 90, 96, t)
-    put_c("tufycast", 160, 150, 34)
+    put_c("tuftcast", 160, 150, 34)
     put_c(status, 160, 184, 13, DIM)
     pill(110, 206, 100, 4, TRACK)
     x = 110 + 70 * (0.5 + 0.5 * math.sin(t / 380.0))

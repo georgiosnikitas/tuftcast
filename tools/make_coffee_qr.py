@@ -1,4 +1,4 @@
-"""Regenerates tufycast/tc_coffee.py: the support link and its QR code.
+"""Regenerates tuftcast/tc_coffee.py: the support link and its QR code.
 
     pip install qrcode
     python3 tools/make_coffee_qr.py https://buymeacoffee.com/yourname
@@ -13,7 +13,7 @@ import sys
 import qrcode
 from qrcode.constants import ERROR_CORRECT_M
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tufycast", "tc_coffee.py")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tuftcast", "tc_coffee.py")
 MAX_SIZE = 29  # version 3: the biggest code that fits the screen at 4 px per module
 
 TEMPLATE = '''"""The Buy Me a Coffee link and its QR code (version {version}, error correction M).

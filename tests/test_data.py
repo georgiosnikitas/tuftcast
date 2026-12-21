@@ -1,6 +1,6 @@
 import unittest
 
-import support  # noqa: F401 - puts tufycast/ on sys.path
+import support  # noqa: F401 - puts tuftcast/ on sys.path
 import fixtures
 import tc_data as td
 

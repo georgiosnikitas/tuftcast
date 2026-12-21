@@ -1,4 +1,4 @@
-"""Weather model for tufycast: parses an Open-Meteo reply and formats values."""
+"""Weather model for tuftcast: parses an Open-Meteo reply and formats values."""
 
 import math
 

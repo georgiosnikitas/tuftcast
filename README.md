@@ -1,11 +1,11 @@
-# tufycast
+# tuftcast
 
 [![CodeQL workflow status on main](https://github.com/georgiosnikitas/tuftcast/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main)](https://github.com/georgiosnikitas/tuftcast/actions/workflows/github-code-scanning/codeql)
 [![Advanced Security enabled](https://img.shields.io/badge/Advanced%20Security-enabled-brightgreen)](https://github.com/georgiosnikitas/tuftcast/security)
 [![Release workflow status](https://github.com/georgiosnikitas/tuftcast/actions/workflows/release.yml/badge.svg?event=push)](https://github.com/georgiosnikitas/tuftcast/actions/workflows/release.yml)
 [![Tests: unittest](https://img.shields.io/badge/Tests-unittest-blue)](tests/)
 [![Hardware: Pimoroni Badgeware Tufty 2350](https://img.shields.io/badge/Hardware-Pimoroni%20Badgeware%20Tufty%202350-c51a4a)](https://shop.pimoroni.com/products/tufty-2350)
-[![Programming language: Python (MicroPython)](https://img.shields.io/badge/Programming%20language-Python%20%28MicroPython%29-3776ab)](tufycast/)
+[![Programming language: Python (MicroPython)](https://img.shields.io/badge/Programming%20language-Python%20%28MicroPython%29-3776ab)](tuftcast/)
 [![Location: approximate IP geolocation](https://img.shields.io/badge/Location-approximate%20IP%20geolocation-5b8c5a)](#good-to-know)
 [![Weather: Open-Meteo](https://img.shields.io/badge/Weather-Open--Meteo-4a90e2)](https://open-meteo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
@@ -44,7 +44,7 @@ The bottom bar always shows what A, B and C will do right now, and briefly confi
 
 ## Requirements
 
-Badgeware firmware **v3.0.0 or newer** (built and checked against v3.1.1). The badge may ship with the older v1 firmware, which has a different programming interface, so tufycast won't run on it: you'd see *"Needs Badgeware firmware v3.0 or newer"*, or `NameError: name 'badge' isn't defined` from an older copy of the app.
+Badgeware firmware **v3.0.0 or newer** (built and checked against v3.1.1). The badge may ship with the older v1 firmware, which has a different programming interface, so tuftcast won't run on it: you'd see *"Needs Badgeware firmware v3.0 or newer"*, or `NameError: name 'badge' isn't defined` from an older copy of the app.
 
 To update, grab `tufty-v3.1.1-micropython-with-filesystem.uf2` from the [firmware releases](https://github.com/pimoroni/tufty2350/releases/latest), then:
 
@@ -63,8 +63,8 @@ To update, grab `tufty-v3.1.1-micropython-with-filesystem.uf2` from the [firmwar
    WIFI_PASSWORD = "your password"
    ```
 
-3. Download `tufycast.zip` from [GitHub Releases](https://github.com/georgiosnikitas/tuftcast/releases) and extract it. Copy the extracted `tufycast/` folder into the drive's `apps/` folder. If you're installing from a checkout, copy its `tufycast/` folder instead.
-4. Eject, press RESET, and pick **tufycast** from the menu.
+3. Download `tuftcast.zip` from [GitHub Releases](https://github.com/georgiosnikitas/tuftcast/releases) and extract it. Copy the extracted `tuftcast/` folder into the drive's `apps/` folder. If you're installing from a checkout, copy its `tuftcast/` folder instead.
+4. Eject, press RESET, and pick **tuftcast** from the menu.
 
 ### Publishing a release
 
@@ -75,11 +75,11 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-GitHub Actions publishes the release with generated release notes and attaches `tufycast.zip` from the tagged commit. No manual release creation is needed.
+GitHub Actions publishes the release with generated release notes and attaches `tuftcast.zip` from the tagged commit. No manual release creation is needed.
 
 ## Settings
 
-Edit `tufycast/config.py` on the badge:
+Edit `tuftcast/config.py` on the badge:
 
 | Setting | Default | |
 |---|---|---|
@@ -115,7 +115,7 @@ Edit `tufycast/config.py` on the badge:
 ## Files
 
 ```
-tufycast/         the app: copy only this folder to the badge
+tuftcast/         the app: copy only this folder to the badge
 ├── __init__.py   app: state, buttons, background fetching, transitions
 ├── config.py     your settings
 ├── tc_net.py     Wi-Fi, IP location, geocoding, forecast requests
@@ -133,7 +133,7 @@ LICENSE           MIT
 
 ## Buy me a coffee
 
-If tufycast is useful to you: on the **Location** screen press **UP** twice and scan the QR code with your phone, or type the link shown. It works offline, because the code is stored in the app and nothing is sent from the badge.
+If tuftcast is useful to you: on the **Location** screen press **UP** twice and scan the QR code with your phone, or type the link shown. It works offline, because the code is stored in the app and nothing is sent from the badge.
 
 Forking it? Point it at your own page. The link can be at most 42 characters:
 

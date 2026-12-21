@@ -1,4 +1,4 @@
-# tufycast settings: edit this file on the badge's disk (double-tap RESET).
+# tuftcast settings: edit this file on the badge's disk (double-tap RESET).
 
 # Starting units: "metric" (C, km/h, mm, hPa) or "imperial" (F, mph, in, inHg).
 # Button A flips between them on the badge and remembers the choice.

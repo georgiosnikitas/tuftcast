@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Renders every tufycast screen to a PNG in mockups/.
+"""Renders every tuftcast screen to a PNG in mockups/.
 
-It runs the real app code (tufycast/__init__.py, tc_pages.py, tc_art.py) against
+It runs the real app code (tuftcast/__init__.py, tc_pages.py, tc_art.py) against
 a stand-in for the badge's drawing API that paints with Pillow, and feeds it a
 made-up forecast, so the pictures always match the code.
 
@@ -28,7 +28,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP_DIR = os.path.join(ROOT, "tufycast")
+APP_DIR = os.path.join(ROOT, "tuftcast")
 
 W = 320
 H = 240
@@ -377,9 +377,9 @@ def install_firmware():
 
 def load_app():
     sys.path.insert(0, APP_DIR)
-    spec = importlib.util.spec_from_file_location("tufycast_app", os.path.join(APP_DIR, "__init__.py"))
+    spec = importlib.util.spec_from_file_location("tuftcast_app", os.path.join(APP_DIR, "__init__.py"))
     module = importlib.util.module_from_spec(spec)
-    sys.modules["tufycast_app"] = module
+    sys.modules["tuftcast_app"] = module
     os.chdir(APP_DIR)  # like the firmware: bmc-logo.png is found relative to the app folder
     spec.loader.exec_module(module)
     return module

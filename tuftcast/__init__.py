@@ -1,4 +1,4 @@
-"""tufycast: a weather station for the Badgeware Tufty 2350.
+"""tuftcast: a weather station for the Badgeware Tufty 2350.
 
 DOWN  next screen (hold for the previous one)
 UP    more on this screen: each screen has extra views to step through
@@ -46,11 +46,13 @@ HOLD_MS = 450
 RETRY_MS = 120000
 
 store = {"units": None, "loc": 0, "auto": None, "geo": {}, "raw": None, "place": None, "raw_loc": 0, "hint": True}
-State.load("tufycast", store)
+# Keep the legacy key so an app rename does not discard saved settings or forecast data.
+STATE_KEY = "tufycast"
+State.load(STATE_KEY, store)
 
 
 def save():
-    State.save("tufycast", store)
+    State.save(STATE_KEY, store)
 
 
 def imperial():

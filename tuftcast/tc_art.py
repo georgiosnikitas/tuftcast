@@ -1,4 +1,4 @@
-"""Drawing layer for tufycast: colours, text, glass cards, weather icons and the
+"""Drawing layer for tuftcast: colours, text, glass cards, weather icons and the
 animated backdrop. Everything draws into the global `screen` unless noted."""
 
 import math
