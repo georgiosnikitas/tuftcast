@@ -11,18 +11,18 @@ Every screen and view is in [mockups/](mockups). These are renders of the real c
 
 | Button | Does |
 |---|---|
-| **UP** | Next screen (wraps around). **Hold** it for the previous screen |
-| **DOWN** | More on this screen: steps through its extra views (see below), then back to the main one. Changing screen resets it |
+| **DOWN** | Next screen (wraps around). **Hold** it for the previous screen |
+| **UP** | More on this screen: steps through its extra views (see below), then back to the main one. Changing screen resets it |
 | **A** | Switch units: °C, km/h, mm  ⇄  °F, mph, in (remembered) |
 | **B** | Refresh now (looks up your location again if you're on *Auto*) |
 | **C** | Next place: *Auto (IP)* → the places in `config.py` → back to Auto |
 | **HOME** | Back to the badge menu |
 
-The bottom bar always shows what A, B and C will do right now, and briefly confirms the result ("Weather updated", "Update failed"). The dots on the right edge show where you are: *Now* is at the bottom and UP moves the marker up. The little ▼ under them lights up once you've dived into a screen with DOWN.
+The bottom bar always shows what A, B and C will do right now, and briefly confirms the result ("Weather updated", "Update failed"). The dots on the right edge show where you are: *Now* is at the top and DOWN moves the marker down, while the screens slide up to match. The little ▲ above them lights up once you've dived into a screen with UP.
 
 ## Screens
 
-| # | Screen | Main view | DOWN shows |
+| # | Screen | Main view | UP shows |
 |---|---|---|---|
 | 1 | **Now** | Big temperature and animated icon, feels-like, today's high/low, wind, humidity, rain chance | **Outlook**: the next 24 hours in a sentence ("Rain from 15:00") plus what to do about it ("Take an umbrella") |
 | 2 | **Hourly** | The next 24 hours: icons and temperatures every 4 hours, a temperature curve and rain-chance bars | **Rain chance**: the same strip and curve for rain probability, with the peak |
@@ -111,7 +111,7 @@ LICENSE           MIT
 
 ## Buy me a coffee
 
-If tufycast is useful to you: on the **Location** screen press **DOWN** twice and scan the QR code with your phone, or type the link shown. It works offline, because the code is stored in the app and nothing is sent from the badge.
+If tufycast is useful to you: on the **Location** screen press **UP** twice and scan the QR code with your phone, or type the link shown. It works offline, because the code is stored in the app and nothing is sent from the badge.
 
 Forking it? Point it at your own page. The link can be at most 42 characters:
 
@@ -130,7 +130,7 @@ The tests run on a normal computer with plain Python 3 and nothing to install. T
 python3 -m unittest discover -s tests
 ```
 
-They cover the weather model and formatters, the outlook sentences, the networking helpers (percent-encoding, name cleaning, the IP-location fallbacks, the forecast request), the button logic (UP tap and hold, DOWN views, A/B/C), the fetch, failure and retry flow, the stored QR code (its structure, and that it decodes to the link shown on screen), and a render of every screen and view in several kinds of weather so a drawing crash shows up before it reaches the badge.
+They cover the weather model and formatters, the outlook sentences, the networking helpers (percent-encoding, name cleaning, the IP-location fallbacks, the forecast request), the button logic (DOWN tap and hold, UP views, A/B/C), the fetch, failure and retry flow, the stored QR code (its structure, and that it decodes to the link shown on screen), and a render of every screen and view in several kinds of weather so a drawing crash shows up before it reaches the badge.
 
 The fakes can't tell you how it looks or how fast it runs on the real screen.
 

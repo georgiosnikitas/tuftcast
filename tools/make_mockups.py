@@ -540,9 +540,9 @@ def slug(text):
 
 
 def screens(studio, raw):
-    """(file name, image, is it a page's main view) for every page and every view DOWN steps through.
+    """(file name, image, is it a page's main view) for every page and every view UP steps through.
 
-    Files are named page number, then a letter for each view DOWN steps to: 03a, 03b, 03c...
+    Files are named page number, then a letter for each view UP steps to: 03a, 03b, 03c...
     """
     app, pg = studio.app, studio.pg
     app.show(raw, PLACE, False)

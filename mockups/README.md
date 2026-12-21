@@ -12,25 +12,25 @@ They are **not photos of the badge**. Shapes, gradients and layout are what the 
 
 ## Screens
 
-Files are named by screen number, then a letter for each view that **DOWN** steps through (`a` is the main view).
+Files are named by screen number, then a letter for each view that **UP** steps through (`a` is the main view).
 
 | Screen | File | |
 |---|---|---|
 | Start-up | [00a-loading](screens/00a-loading.png) | Shown while the first forecast loads |
 | | [00b-no-connection](screens/00b-no-connection.png) | Shown when there is no data at all |
 | **1 Now** | [01a-now](screens/01a-now.png) | |
-| | [01b-now-outlook](screens/01b-now-outlook.png) | DOWN: the next 24 hours in a sentence |
+| | [01b-now-outlook](screens/01b-now-outlook.png) | UP: the next 24 hours in a sentence |
 | **2 Hourly** | [02a-hourly-temperature](screens/02a-hourly-temperature.png) | |
-| | [02b-hourly-rain-chance](screens/02b-hourly-rain-chance.png) | DOWN |
+| | [02b-hourly-rain-chance](screens/02b-hourly-rain-chance.png) | UP |
 | **3 Week** | [03a-week-overview](screens/03a-week-overview.png) | |
-| | [03b-week-today](screens/03b-week-today.png) … [03h-week-thursday](screens/03h-week-thursday.png) | DOWN: a card for each day |
+| | [03b-week-today](screens/03b-week-today.png) … [03h-week-thursday](screens/03h-week-thursday.png) | UP: a card for each day |
 | **4 Details** | [04a-details-overview](screens/04a-details-overview.png) | |
-| | [04b-details-wind](screens/04b-details-wind.png), [humidity](screens/04c-details-humidity.png), [uv-index](screens/04d-details-uv-index.png), [pressure](screens/04e-details-pressure.png), [clouds](screens/04f-details-clouds.png), [rain-chance](screens/04g-details-rain-chance.png) | DOWN: a chart for each measurement |
+| | [04b-details-wind](screens/04b-details-wind.png), [humidity](screens/04c-details-humidity.png), [uv-index](screens/04d-details-uv-index.png), [pressure](screens/04e-details-pressure.png), [clouds](screens/04f-details-clouds.png), [rain-chance](screens/04g-details-rain-chance.png) | UP: a chart for each measurement |
 | **5 Sun & Moon** | [05a-sun-moon-today](screens/05a-sun-moon-today.png) | |
-| | [05b-sun-moon-tomorrow](screens/05b-sun-moon-tomorrow.png) … [05g-sun-moon-thursday](screens/05g-sun-moon-thursday.png) | DOWN: day by day |
+| | [05b-sun-moon-tomorrow](screens/05b-sun-moon-tomorrow.png) … [05g-sun-moon-thursday](screens/05g-sun-moon-thursday.png) | UP: day by day |
 | **6 Location** | [06a-location](screens/06a-location.png) | |
-| | [06b-location-buttons](screens/06b-location-buttons.png) | DOWN: what each button does |
-| | [06c-location-buy-me-a-coffee](screens/06c-location-buy-me-a-coffee.png) | DOWN again: the QR code |
+| | [06b-location-buttons](screens/06b-location-buttons.png) | UP: what each button does |
+| | [06c-location-buy-me-a-coffee](screens/06c-location-buy-me-a-coffee.png) | UP again: the QR code |
 
 ## Skies
 

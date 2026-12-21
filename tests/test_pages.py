@@ -1,5 +1,6 @@
 import builtins
 import unittest
+from unittest import mock
 
 import support
 import fixtures
@@ -205,6 +206,25 @@ class ChromeSmokeTests(unittest.TestCase):
         for index in range(6):
             pg.dots(index, 6, False)
             pg.dots(index, 6, True)
+
+    def test_page_dots_marker_moves_down_with_the_page_and_up_arrow_lights_when_deeper(self):
+        def marker_y(index):
+            builtins.shape.rounded_rectangle.reset_mock()
+            pg.dots(index, 6)
+            return builtins.shape.rounded_rectangle.call_args.args[1]
+
+        ys = [marker_y(i) for i in range(6)]
+        self.assertEqual(ys, sorted(ys))  # the first page is at the top: DOWN (next page) moves the marker down
+        self.assertEqual(ys[1] - ys[0], 14)
+
+        with mock.patch.object(pg, "_tri") as tri:
+            pg.dots(0, 6, False)
+            pg.dots(0, 6, True)
+        top_idle, bottom_idle, top_deeper, bottom_deeper = [c.args for c in tri.call_args_list]
+        self.assertEqual([a[2] for a in (top_idle, bottom_idle, top_deeper, bottom_deeper)], [True, False, True, False])
+        self.assertLess(top_idle[3], top_deeper[3])  # the up arrow brightens only once a view is selected
+        self.assertEqual(bottom_idle[3], bottom_deeper[3])  # the down arrow never changes
+        self.assertLess(top_idle[1], bottom_idle[1])  # and it sits above the markers
 
     def test_hints_and_notes_at_every_stage(self):
         for age in (0, 100, 500, 1600, 3000, 3190, 5000):

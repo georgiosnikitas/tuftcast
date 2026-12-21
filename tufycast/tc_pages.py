@@ -22,7 +22,7 @@ PAGE_NAMES = ("Now", "Hourly", "Week", "Details", "Sun & Moon", "Location")
 
 
 def modes(page, wx):
-    """How many views the DOWN button cycles through on a page."""
+    """How many views the UP button cycles through on a page."""
     days = len(wx.d_max)
     return (2, 2, days + 1, 7, days, 3)[page]
 
@@ -36,8 +36,8 @@ class Ctx:
         self.h24 = True
         self.t = 0
         self.e = 1.0  # 0..1 eased progress of the page's entrance animation
-        self.se = 1.0  # the same for the view DOWN just switched to (never ahead of e)
-        self.sub = 0  # which view of the page DOWN has selected
+        self.se = 1.0  # the same for the view UP just switched to (never ahead of e)
+        self.sub = 0  # which view of the page UP has selected
         self.source = ""
         self.updated = ""
         self.battery = 0
@@ -128,20 +128,20 @@ def _tri(cx, cy, up, alpha):
 
 
 def dots(index, count, deeper=False):
-    """Page indicator. The first page sits at the bottom so UP moves the marker up.
-    The arrows above and below say what UP and DOWN do; DOWN lights up once a page is dived into."""
+    """Page indicator. The first page sits at the top so DOWN moves the marker down.
+    The arrows above and below say what UP and DOWN do; UP lights up once a page is dived into."""
     cx = 309
     top = 120 - (count - 1) * 7
     for i in range(count):
-        cy = top + (count - 1 - i) * 14
+        cy = top + i * 14
         if i == index:
             screen.pen = WHITE
             screen.shape(shape.rounded_rectangle(cx - 2.5, cy - 6, 5, 12, 2.5))
         else:
             screen.pen = rgb(0xFFFFFF, 95)
             screen.shape(shape.circle(cx, cy, 2))
-    _tri(cx, top - 15, True, 90)
-    _tri(cx, top + (count - 1) * 14 + 15, False, 235 if deeper else 90)
+    _tri(cx, top - 15, True, 235 if deeper else 90)
+    _tri(cx, top + (count - 1) * 14 + 15, False, 90)
 
 
 def pips(cx, cy, count, index, gap=9):
@@ -342,7 +342,7 @@ _TONES = {
 
 
 def _outlook(c):
-    """DOWN on the Now screen: one wide card that says in words what the next day holds."""
+    """UP on the Now screen: one wide card that says in words what the next day holds."""
     head, advice, tone = td.outlook(c.wx, c.h24)
     se = c.se
     y = 166 + (1 - se) * 12
@@ -426,7 +426,7 @@ def _cell(x, y, label, value, unit=None, colour=WHITE):
 
 
 def _day_detail(c):
-    """DOWN on the Week screen: one day at a time, with everything we know about it."""
+    """UP on the Week screen: one day at a time, with everything we know about it."""
     wx = c.wx
     imp = c.imp
     se = c.se
@@ -544,7 +544,7 @@ def _uv_colour(uv):
 
 
 def _focus(c):
-    """DOWN on the Details screen: one measurement at a time with its next-24-hours trend."""
+    """UP on the Details screen: one measurement at a time with its next-24-hours trend."""
     wx = c.wx
     imp = c.imp
     se = c.se
@@ -748,8 +748,8 @@ def page_sun(c):
 
 
 _HELP = (
-    ("UP", "Next screen (hold: back)"),
-    ("DOWN", "More on this screen"),
+    ("UP", "More on this screen"),
+    ("DOWN", "Next screen (hold: back)"),
     ("A", "Switch units"),
     ("B", "Refresh now"),
     ("C", "Next place"),
@@ -758,7 +758,7 @@ _HELP = (
 
 
 def _help(c):
-    """First DOWN view of the Location screen: a reminder of what every button does."""
+    """First UP view of the Location screen: a reminder of what every button does."""
     se = c.se
     card(12, 32, 286, 180)
     put("BUTTONS", 24, 47, 10, FAINT)
@@ -815,7 +815,7 @@ def _step(se, i):
 
 
 def _coffee(c):
-    """Second DOWN view of the Location screen: say thanks with a coffee."""
+    """Second UP view of the Location screen: say thanks with a coffee."""
     se = c.se
     qx = BX1 - QR_SIDE
     qy = BY0 + 3

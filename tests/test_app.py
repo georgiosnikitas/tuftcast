@@ -65,34 +65,34 @@ class AppCase(unittest.TestCase):
 
 
 class NavigationTests(AppCase):
-    def tap_up(self, hold=80):
-        self.step(press=("UP",))
-        self.step(hold, release=("UP",))
+    def tap_down(self, hold=80):
+        self.step(press=("DOWN",))
+        self.step(hold, release=("DOWN",))
         self.settle()
 
-    def test_tap_up_goes_to_the_next_screen(self):
+    def test_tap_down_goes_to_the_next_screen(self):
         self.ready()
-        self.tap_up()
+        self.tap_down()
         self.assertEqual(self.app.page, 1)
 
-    def test_up_wraps_around_after_the_last_screen(self):
+    def test_down_wraps_around_after_the_last_screen(self):
         self.ready()
         for _ in range(6):
-            self.tap_up()
+            self.tap_down()
         self.assertEqual(self.app.page, 0)
 
     def test_a_300_ms_press_still_counts_as_a_tap(self):
         self.ready()
-        self.step(press=("UP",))
+        self.step(press=("DOWN",))
         self.step(300)
         self.assertEqual(self.app.page, 0)
-        self.step(10, release=("UP",))
+        self.step(10, release=("DOWN",))
         self.settle()
         self.assertEqual(self.app.page, 1)
 
-    def test_holding_up_goes_back_exactly_once(self):
+    def test_holding_down_goes_back_exactly_once(self):
         self.ready()
-        self.step(press=("UP",))
+        self.step(press=("DOWN",))
         self.step(449)
         self.assertIsNone(self.app.want)
         self.assertIsNone(self.app.anim)
@@ -100,41 +100,49 @@ class NavigationTests(AppCase):
         self.settle()
         self.assertEqual(self.app.page, 5)  # 0 wraps backwards to the last screen
         self.step(2000)
-        self.step(release=("UP",))  # letting go afterwards does nothing more
+        self.step(release=("DOWN",))  # letting go afterwards does nothing more
         self.settle()
         self.assertEqual(self.app.page, 5)
 
     def test_a_long_hold_does_not_repeat(self):
         self.ready()
-        self.step(press=("UP",))
+        self.step(press=("DOWN",))
         for _ in range(40):
             self.step(100)
         self.settle()
         self.assertEqual(self.app.page, 5)
 
-    def test_down_steps_through_the_views_and_wraps(self):
+    def test_up_steps_through_the_views_and_wraps(self):
         self.ready()
         self.app.page = 2  # Week: the seven days plus the overview
         seen = []
         for _ in range(9):
-            self.step(press=("DOWN",))
+            self.step(press=("UP",))
             seen.append(self.app.sub)
         self.assertEqual(seen, [1, 2, 3, 4, 5, 6, 7, 0, 1])
 
-    def test_down_on_a_two_view_screen_toggles(self):
+    def test_up_on_a_two_view_screen_toggles(self):
         self.ready()
         seen = []
         for _ in range(3):
-            self.step(press=("DOWN",))
+            self.step(press=("UP",))
             seen.append(self.app.sub)
         self.assertEqual(seen, [1, 0, 1])
+
+    def test_up_never_changes_the_screen(self):
+        self.ready()
+        for _ in range(5):
+            self.step(press=("UP",))
+            self.step(100, release=("UP",))
+        self.settle()
+        self.assertEqual(self.app.page, 0)
 
     def test_location_has_buttons_and_coffee_views_and_draws_them(self):
         self.ready()
         self.app.page = 5
         seen = []
         for _ in range(4):
-            self.step(press=("DOWN",))
+            self.step(press=("UP",))
             seen.append(self.app.sub)
             for _frame in range(8):  # let the view's entrance animation run through its frames
                 self.step(60)
@@ -142,17 +150,17 @@ class NavigationTests(AppCase):
 
     def test_leaving_a_screen_resets_its_view(self):
         self.ready()
-        self.step(press=("DOWN",))
+        self.step(press=("UP",))
         self.assertEqual(self.app.sub, 1)
-        self.tap_up()
+        self.tap_down()
         self.assertEqual((self.app.page, self.app.sub), (1, 0))
 
-    def test_down_is_ignored_while_sliding(self):
+    def test_up_is_ignored_while_sliding(self):
         self.ready()
-        self.step(press=("UP",))
-        self.step(30, release=("UP",))
+        self.step(press=("DOWN",))
+        self.step(30, release=("DOWN",))
         self.assertIsNotNone(self.app.anim)
-        self.step(30, press=("DOWN",))
+        self.step(30, press=("UP",))
         self.assertEqual(self.app.sub, 0)
         self.settle()
 
@@ -163,9 +171,9 @@ class NavigationTests(AppCase):
         self.assertEqual(self.app.sub, 0)
 
     def test_buttons_do_nothing_before_the_first_forecast(self):
-        self.step(press=("UP",))
-        self.step(500, release=("UP",))
         self.step(press=("DOWN",))
+        self.step(500, release=("DOWN",))
+        self.step(press=("UP",))
         self.assertEqual((self.app.page, self.app.sub), (0, 0))
         self.assertIsNone(self.app.want)
 
@@ -173,8 +181,8 @@ class NavigationTests(AppCase):
         self.ready()
         builtins.image.side_effect = MemoryError  # raised when the app asks for its two snapshot buffers
         try:
-            self.step(press=("UP",))
-            self.step(80, release=("UP",))
+            self.step(press=("DOWN",))
+            self.step(80, release=("DOWN",))
         finally:
             builtins.image.side_effect = None
         self.assertFalse(self.app.snaps)
@@ -183,14 +191,41 @@ class NavigationTests(AppCase):
     def test_the_slide_animation_draws_every_frame_without_errors(self):
         self.app.show(RAW, PLACE, False)  # real page rendering this time
         self.app.start_at = None
-        self.step(press=("UP",))
-        self.step(10, release=("UP",))
+        self.step(press=("DOWN",))
+        self.step(10, release=("DOWN",))
         for _ in range(30):
             self.step(20)
         self.assertEqual((self.app.page, self.app.anim), (1, None))
-        self.step(press=("DOWN",))
+        self.step(press=("UP",))
         self.assertEqual(self.app.sub, 1)
         self.step(100)
+
+    def slide_blits(self, hold):
+        """(old screen y, new screen y) for each frame of a slide, after DOWN is tapped or held."""
+        self.ready()
+        self.step(press=("DOWN",))
+        self.step(hold, release=("DOWN",) if hold < 450 else ())
+        frames = []
+        for _ in range(12):
+            builtins.screen.blit.reset_mock()
+            self.step(20)
+            calls = builtins.screen.blit.call_args_list
+            if len(calls) >= 2:  # the scene's own backdrop comes first, then the old and the new snapshot
+                frames.append((calls[-2].args[2], calls[-1].args[2]))
+        self.assertTrue(frames, "the slide never blitted its snapshots")
+        return frames
+
+    def test_the_old_screen_leaves_upwards_when_going_forward(self):
+        frames = self.slide_blits(10)
+        self.assertTrue(all(old <= 0 and new >= 0 for old, new in frames))  # old moves up, new rises from below
+        self.assertLess(frames[-1][0], 0)
+        self.assertGreater(frames[0][1], 0)
+
+    def test_the_old_screen_leaves_downwards_when_going_back(self):
+        frames = self.slide_blits(450)
+        self.assertTrue(all(old >= 0 and new <= 0 for old, new in frames))  # old moves down, new drops from above
+        self.assertGreater(frames[-1][0], 0)
+        self.assertLess(frames[0][1], 0)
 
 
 class ButtonTests(AppCase):
@@ -242,13 +277,13 @@ class ButtonTests(AppCase):
         self.app.page, self.app.sub = 3, 2
         self.step(press=("B",))
         self.assertIsNotNone(self.app.job)
-        self.step(press=("UP",))
+        self.step(press=("DOWN",))
         self.step(press=("C",))
         app = self.app
         self.assertEqual((app.loc, app.page, app.sub), (1, 0, 0))
         self.assertIsNone(app.job)
         self.assertIsNone(app.wx)
-        self.assertIsNone(app.up_at)
+        self.assertIsNone(app.down_at)
         self.assertEqual(app.status, "Loading Paris...")
 
     def test_place_names(self):
@@ -273,7 +308,7 @@ class FetchTests(AppCase):
         self.assertEqual((store["place"], store["raw"], store["raw_loc"], store["auto"]), (PLACE, RAW, 0, PLACE))
         net["forecast"].assert_called_once_with(51.5, -0.12)
         net["geocode"].assert_not_called()
-        self.assertEqual(self.app.toast_msg, "UP: next screen, DOWN: more")
+        self.assertEqual(self.app.toast_msg, "DOWN: next screen, UP: more")
         self.assertFalse(store["hint"])
         self.assertFalse(self.app.stale)
         self.assertEqual(support.FakeState.saved["tufycast"]["raw"], RAW)

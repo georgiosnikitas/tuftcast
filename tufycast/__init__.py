@@ -1,7 +1,7 @@
 """tufycast: a weather station for the Badgeware Tufty 2350.
 
-UP    next screen (hold for the previous one)
-DOWN  more on this screen: each screen has extra views to step through
+DOWN  next screen (hold for the previous one)
+UP    more on this screen: each screen has extra views to step through
 A     units (C / F)      B  refresh      C  next place
 HOME  back to the menu
 
@@ -62,9 +62,9 @@ class App:
         self.scene = art.Scene()
         self.ctx = pg.Ctx()
         self.page = 0
-        self.sub = 0  # which extra view of the page DOWN has selected (0 = the main one)
+        self.sub = 0  # which extra view of the page UP has selected (0 = the main one)
         self.sub_t = -10000
-        self.up_at = None  # when UP went down, until it is released or counts as a hold
+        self.down_at = None  # when DOWN went down, until it is released or counts as a hold
         self.wx = None
         self.fetched = 0
         self.stale = False  # showing a saved copy until a fresh forecast arrives
@@ -177,7 +177,7 @@ class App:
         if self.manual:
             self.say("Weather updated", t)
         elif store["hint"]:
-            self.say("UP: next screen, DOWN: more", t)
+            self.say("DOWN: next screen, UP: more", t)
         store["hint"] = False
         save()
         gc.collect()
@@ -205,17 +205,17 @@ class App:
 
     def read_buttons(self, t):
         if self.wx is not None:
-            # A tap on UP goes to the next screen; holding it goes back one.
-            if badge.pressed(BUTTON_UP):
-                self.up_at = t
-            elif self.up_at is not None:
-                if badge.released(BUTTON_UP):
-                    self.up_at = None
+            # A tap on DOWN goes to the next screen; holding it goes back one.
+            if badge.pressed(BUTTON_DOWN):
+                self.down_at = t
+            elif self.down_at is not None:
+                if badge.released(BUTTON_DOWN):
+                    self.down_at = None
                     self.want = 1
-                elif t - self.up_at >= HOLD_MS:
-                    self.up_at = None
+                elif t - self.down_at >= HOLD_MS:
+                    self.down_at = None
                     self.want = -1
-            if badge.pressed(BUTTON_DOWN) and self.anim is None and self.want is None:
+            if badge.pressed(BUTTON_UP) and self.anim is None and self.want is None:
                 self.sub = (self.sub + 1) % pg.modes(self.page, self.wx)
                 self.sub_t = t
 
@@ -240,7 +240,7 @@ class App:
             self.error = None
             self.anim = None
             self.want = None
-            self.up_at = None
+            self.down_at = None
             self.page = 0
             self.sub = 0
             self.scene.set(td.PARTLY, True)
@@ -329,13 +329,14 @@ class App:
                 self.anim = None
                 self.enter_t = t
             else:
-                # the old screen slides away downwards and the new one drops in from above
+                # going forward, the old screen slides away upwards and the new one rises in from below
+                # (the other way round when going back), like the dots' marker moving down
                 q = art.ease(p)
                 shown = new
                 self.scene.draw(t)
-                screen.blit(self.snap_a, 0, int(d * q * SLIDE_PX))
+                screen.blit(self.snap_a, 0, int(-d * q * SLIDE_PX))
                 screen.alpha = int(255 * q)
-                screen.blit(self.snap_b, 0, int(-d * (1 - q) * SLIDE_PX))
+                screen.blit(self.snap_b, 0, int(d * (1 - q) * SLIDE_PX))
                 screen.alpha = 255
         if self.anim is None:
             e = art.ease((t - self.enter_t) / float(ENTER_MS))
