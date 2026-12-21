@@ -235,6 +235,9 @@ class ChromeSmokeTests(unittest.TestCase):
     def test_splash_and_failure(self):
         pg.splash("Connecting to Wi-Fi...", 1000)
         pg.failure("Can't get the weather", "Network problem (-202) " * 6, 1000)
+        with mock.patch.object(pg, "put_c") as put_c:
+            pg.failure("Can't get the weather", "Wi-Fi network not found", 1000, "Press B to view offline")
+        self.assertTrue(any(call.args[0] == "Press B to view offline" for call in put_c.call_args_list))
 
 
 def _module(rows, size, r, c):

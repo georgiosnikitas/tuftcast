@@ -1,4 +1,6 @@
 import builtins
+import sys
+import types
 import unittest
 from unittest import mock
 
@@ -300,6 +302,87 @@ class ButtonTests(AppCase):
 
 
 class FetchTests(AppCase):
+    def test_unreachable_wifi_shows_app_error_and_manual_retry_recovers(self):
+        wlan = mock.Mock()
+        wlan.isconnected.return_value = False
+        wlan.status.return_value = -2
+        network = types.SimpleNamespace(STA_IF=0, WLAN=mock.Mock(return_value=wlan))
+        secrets = types.SimpleNamespace(WIFI_SSID="test network", WIFI_PASSWORD="test password")
+        with mock.patch.dict(sys.modules, {"network": network, "secrets": secrets}), \
+                mock.patch.object(self.net, "locate", job(PLACE)), \
+                mock.patch.object(self.net, "forecast", job(RAW)), \
+                mock.patch.object(self.mod.pg, "failure") as failure:
+            self.run_until(lambda: self.app.failed)
+            self.assertEqual(self.app.error, ("Can't get the weather", "Wi-Fi network not found"))
+            failure.assert_called_with("Can't get the weather", "Wi-Fi network not found", self.badge.ticks)
+            wlan.isconnected.return_value = True
+            self.step(press=("B",))
+            self.run_until(lambda: self.app.wx is not None)
+            self.assertFalse(self.app.failed)
+            self.assertIsNone(self.app.error)
+
+    def test_unreachable_wifi_offers_saved_forecast_before_retry(self):
+        self.app.show(RAW, PLACE, True)
+        wlan = mock.Mock()
+        wlan.isconnected.return_value = False
+        wlan.status.return_value = -2
+        network = types.SimpleNamespace(STA_IF=0, WLAN=mock.Mock(return_value=wlan))
+        secrets = types.SimpleNamespace(WIFI_SSID="test network", WIFI_PASSWORD="test password")
+        with mock.patch.dict(sys.modules, {"network": network, "secrets": secrets}), \
+                mock.patch.object(self.mod.pg, "failure") as failure:
+            self.run_until(lambda: self.app.failed)
+            self.assertIsNotNone(self.app.wx)
+            self.assertTrue(self.app.stale)
+            self.assertEqual(self.app.error, ("Can't get the weather", "Wi-Fi network not found"))
+            failure.assert_called_with("Can't get the weather", "Wi-Fi network not found",
+                                       self.badge.ticks, "Press B to view offline")
+            wlan.connect.reset_mock()
+            self.step(press=("B",))
+            self.assertIsNone(self.app.error)
+            self.assertEqual(self.app.ctx.updated, "Saved copy")
+            self.assertTrue(self.app.failed)
+            wlan.connect.assert_not_called()
+            self.step(press=("B",))
+            self.run_until(lambda: self.app.failed)
+            self.assertIsNotNone(self.app.error)
+            wlan.connect.assert_called_once()
+
+    def test_background_retry_does_not_interrupt_offline_view(self):
+        self.patch_net(forecast=job(error=self.net.NetError("offline")))
+        self.app.show(RAW, PLACE, True)
+        self.run_until(lambda: self.app.failed)
+        self.step(press=("B",))
+        self.assertIsNone(self.app.error)
+        self.step(self.mod.RETRY_MS)
+        self.run_until(lambda: self.app.job is None)
+        self.assertTrue(self.app.failed)
+        self.assertIsNone(self.app.error)
+        self.assertTrue(self.app.stale)
+
+    def test_offline_view_can_be_opened_during_an_automatic_retry(self):
+        self.patch_net(forecast=job(error=self.net.NetError("offline"), frames=3))
+        self.app.show(RAW, PLACE, True)
+        self.run_until(lambda: self.app.failed)
+        self.step(self.mod.RETRY_MS)
+        self.assertIsNotNone(self.app.job)
+        self.step(press=("B",))
+        self.assertIsNone(self.app.error)
+        self.assertTrue(self.app.offline)
+        self.run_until(lambda: self.app.job is None)
+        self.assertIsNone(self.app.error)
+
+    def test_successful_background_retry_exits_offline_mode(self):
+        self.patch_net(forecast=job(error=self.net.NetError("offline")))
+        self.app.show(RAW, PLACE, True)
+        self.run_until(lambda: self.app.failed)
+        self.step(press=("B",))
+        self.patch_net()
+        self.step(self.mod.RETRY_MS)
+        self.run_until(lambda: not self.app.failed)
+        self.assertFalse(self.app.stale)
+        self.assertFalse(self.app.offline)
+        self.assertIsNone(self.app.error)
+
     def test_first_launch_finds_the_location_and_shows_the_weather(self):
         net = self.patch_net()
         self.run_until(lambda: self.app.wx is not None)
@@ -377,23 +460,22 @@ class FetchTests(AppCase):
         self.run_until(lambda: self.app.wx is not None)
         self.assertFalse(self.app.failed)
 
-    def test_a_failed_manual_refresh_keeps_the_forecast_and_says_so(self):
+    def test_a_failed_manual_refresh_offers_the_forecast_offline(self):
         self.patch_net(forecast=job(error=self.net.NetError("HTTP 500")))
         self.ready()
         self.step(press=("B",))
         self.run_until(lambda: self.app.job is None)
         self.assertIsNotNone(self.app.wx)
-        self.assertIsNone(self.app.error)
-        self.assertEqual(self.app.toast_msg, "Update failed")
+        self.assertEqual(self.app.error, ("Can't get the weather", "HTTP 500"))
         self.assertTrue(self.app.failed)
 
-    def test_a_failed_background_refresh_is_silent(self):
+    def test_a_failed_background_refresh_offers_the_forecast_offline(self):
         self.patch_net(forecast=job(error=self.net.NetError("HTTP 500")))
         self.ready()
         self.step(self.mod.REFRESH_MS + 1000)
         self.run_until(lambda: self.app.job is None)
-        self.assertEqual(self.app.toast_msg, "")
         self.assertIsNotNone(self.app.wx)
+        self.assertEqual(self.app.error, ("Can't get the weather", "HTTP 500"))
 
     def test_a_reply_that_cannot_be_parsed_never_reaches_the_saved_copy(self):
         self.patch_net(forecast=job({"current": {"time": "garbled"}}))

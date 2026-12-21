@@ -5,8 +5,6 @@ for the network. Drive one with `next()` once per frame, or compose them with
 `yield from`.
 """
 
-import wifi
-
 try:
     import fetch
 except ImportError:  # older firmware without the non-blocking fetch module
@@ -14,6 +12,7 @@ except ImportError:  # older firmware without the non-blocking fetch module
 
 GEOCODE_HOST = "geocoding-api.open-meteo.com"
 FORECAST_HOST = "api.open-meteo.com"
+WIFI_TIMEOUT_MS = 15000
 
 
 class NetError(Exception):
@@ -21,9 +20,42 @@ class NetError(Exception):
 
 
 def connect():
-    """Generator: yields until Wi-Fi is up."""
-    while not wifi.connect():
-        yield
+    """Connect without the firmware Wi-Fi helper's fatal error screen."""
+    import network
+
+    wlan = network.WLAN(network.STA_IF)
+    connected = False
+    try:
+        wlan.active(True)
+        if wlan.isconnected():
+            connected = True
+            return
+        try:
+            import secrets
+        except ImportError:
+            raise NetError("Set Wi-Fi details in secrets.py")
+        ssid = getattr(secrets, "WIFI_SSID", "")
+        password = getattr(secrets, "WIFI_PASSWORD", None)
+        if not ssid or password is None:
+            raise NetError("Set Wi-Fi details in secrets.py")
+        wlan.connect(ssid, password)
+        started = badge.ticks
+        while not wlan.isconnected():
+            status = wlan.status()
+            if status < 0:
+                details = {
+                    -3: "Incorrect Wi-Fi password",
+                    -2: "Wi-Fi network not found",
+                    -1: "Wi-Fi connection failed",
+                }
+                raise NetError(details.get(status, "Wi-Fi connection failed (%s)" % status))
+            if badge.ticks - started >= WIFI_TIMEOUT_MS:
+                raise NetError("Wi-Fi connection timed out")
+            yield
+        connected = True
+    finally:
+        if not connected:
+            wlan.active(False)
 
 
 def get_json(host, path, tls=True):

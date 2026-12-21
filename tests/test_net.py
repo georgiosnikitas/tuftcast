@@ -132,16 +132,57 @@ class IpParserTests(unittest.TestCase):
 
 
 class ConnectTests(unittest.TestCase):
-    def test_waits_until_wifi_is_up(self):
-        answers = iter([False, False, True])
-        with mock.patch.object(tc_net.wifi, "connect", side_effect=lambda: next(answers)):
-            value, frames = drive(tc_net.connect())
-        self.assertIsNone(value)
-        self.assertEqual(frames, 2)
+    def setUp(self):
+        self.badge = support.install_firmware()
+        self.wlan = mock.Mock()
+        self.wlan.isconnected.return_value = False
+        self.wlan.status.return_value = 1
+        self.network = types.SimpleNamespace(STA_IF=0, WLAN=mock.Mock(return_value=self.wlan))
+        self.secrets = types.SimpleNamespace(WIFI_SSID="test network", WIFI_PASSWORD="test password")
+        patcher = mock.patch.dict(sys.modules, {"network": self.network, "secrets": self.secrets})
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
-    def test_returns_at_once_when_already_connected(self):
-        with mock.patch.object(tc_net.wifi, "connect", return_value=True):
-            self.assertEqual(drive(tc_net.connect()), (None, 0))
+    def test_connects_without_calling_the_firmware_wifi_helper(self):
+        self.wlan.isconnected.side_effect = [False, False, True]
+        with mock.patch.object(sys.modules["wifi"], "connect", side_effect=AssertionError("firmware helper called")):
+            self.assertEqual(drive(tc_net.connect()), (None, 1))
+        self.wlan.connect.assert_called_once_with("test network", "test password")
+        self.wlan.active.assert_called_once_with(True)
+
+    def test_reuses_an_existing_connection(self):
+        self.wlan.isconnected.return_value = True
+        self.assertEqual(drive(tc_net.connect()), (None, 0))
+        self.wlan.connect.assert_not_called()
+
+    def test_unreachable_access_point_reports_failure_and_can_retry(self):
+        self.wlan.status.return_value = -2
+        for _ in range(2):
+            with self.assertRaisesRegex(tc_net.NetError, "Wi-Fi network not found"):
+                drive(tc_net.connect())
+        self.assertEqual(self.wlan.connect.call_count, 2)
+        self.assertEqual(self.wlan.active.call_args_list, [mock.call(True), mock.call(False)] * 2)
+
+    def test_connection_timeout(self):
+        gen = tc_net.connect()
+        next(gen)
+        self.badge.ticks += 15000
+        with self.assertRaisesRegex(tc_net.NetError, "Wi-Fi connection timed out"):
+            next(gen)
+        self.wlan.active.assert_called_with(False)
+
+    def test_missing_credentials_are_reported(self):
+        self.secrets.WIFI_SSID = ""
+        with self.assertRaisesRegex(tc_net.NetError, "Wi-Fi details"):
+            drive(tc_net.connect())
+        self.wlan.connect.assert_not_called()
+        self.wlan.active.assert_called_with(False)
+
+    def test_cancelling_a_pending_connection_deactivates_it(self):
+        gen = tc_net.connect()
+        next(gen)
+        gen.close()
+        self.wlan.active.assert_called_with(False)
 
 
 class FakeResponse:

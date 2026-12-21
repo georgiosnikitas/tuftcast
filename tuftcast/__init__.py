@@ -71,6 +71,7 @@ class App:
         self.fetched = 0
         self.stale = False  # showing a saved copy until a fresh forecast arrives
         self.failed = False
+        self.offline = False
         self.manual = False
         self.job = None
         self.start_at = None
@@ -173,6 +174,7 @@ class App:
         store["place"] = place
         store["raw_loc"] = self.loc
         self.failed = False
+        self.offline = False
         self.error = None
         if first:
             self.enter_t = t
@@ -193,10 +195,9 @@ class App:
             detail = "%s: %s" % (type(err).__name__, err)
         self.failed = True
         self.retry_at = t + RETRY_MS
-        if self.wx is None:
+        self.toast_msg = ""
+        if self.wx is None or self.manual or not self.offline:
             self.error = ("Can't get the weather", detail)
-        elif self.manual:
-            self.say("Update failed", t)
         gc.collect()
 
     def say(self, message, t):
@@ -206,6 +207,14 @@ class App:
     # ---------------------------------------------------------------- input
 
     def read_buttons(self, t):
+        if self.error is not None and self.wx is not None:
+            if badge.pressed(BUTTON_B):
+                self.error = None
+                self.offline = True
+                self.stale = True
+                self.down_at = None
+            return
+
         if self.wx is not None:
             # A tap on DOWN goes to the next screen; holding it goes back one.
             if badge.pressed(BUTTON_DOWN):
@@ -239,6 +248,7 @@ class App:
             self.wx = None
             self.stale = False
             self.failed = False
+            self.offline = False
             self.error = None
             self.anim = None
             self.want = None
@@ -308,12 +318,16 @@ class App:
 
     def draw(self, t):
         wx = self.wx
-        if wx is None:
+        if self.error is not None:
             self.scene.draw(t)
-            if self.error is not None:
+            if wx is None:
                 pg.failure(self.error[0], self.error[1], t)
             else:
-                pg.splash(self.status, t)
+                pg.failure(self.error[0], self.error[1], t, "Press B to view offline")
+            return
+        if wx is None:
+            self.scene.draw(t)
+            pg.splash(self.status, t)
             return
 
         self.prepare(t)

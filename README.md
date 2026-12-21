@@ -90,9 +90,10 @@ Edit `tuftcast/config.py` on the badge:
 
 ## How it behaves
 
-- The last forecast is saved, so the app opens instantly with a "Saved copy" while it refreshes in the background. If you're offline you still see the last data (clock hidden, hint says *Retry*).
-- A failed refresh never blanks the screen; it shows a toast and retries after two minutes.
-- The full-screen error page only appears when there is no data at all. Press B to try again.
+- The last forecast is saved, so the app opens instantly with a "Saved copy" while it refreshes in the background.
+- If an update fails, the error screen offers **B: view offline** when a forecast is available. The saved forecast is shown with its clock hidden; press B again to retry.
+- Without a forecast, the error screen offers **B: try again**. The app also retries automatically after two minutes, without interrupting an offline view.
+- Wi-Fi connection failures and missing credentials are handled by the app instead of the firmware error screen; a connection attempt times out after 15 seconds.
 - Pressing C several times quickly only fetches the place you stop on.
 - A forecast saved by an older version has no wind, humidity, pressure, cloud or UV trends, so those charts fill in after the first refresh.
 
@@ -107,8 +108,7 @@ Edit `tuftcast/config.py` on the badge:
 | Symptom | Try |
 |---|---|
 | "Needs Badgeware firmware v3.0 or newer", or `NameError: name 'badge' isn't defined` | The badge's firmware is too old: see *Requirements*. (Also what you get running the app on a computer instead of the badge.) |
-| "Missing Details!" or "WiFi Connection Failed / Timed Out" (the badge's own error screen) | Check `WIFI_SSID` / `WIFI_PASSWORD` in `secrets.py` (2.4 GHz networks only) |
-| "Can't get the weather" | Wi-Fi is up but the internet isn't reachable, or the services are down. Press B to retry |
+| "Can't get the weather" | Check the message: Wi-Fi may be unavailable or `WIFI_SSID` / `WIFI_PASSWORD` in `secrets.py` may need updating (2.4 GHz networks only). The internet or a weather service may also be unavailable. Press B to retry |
 | Wrong city | Add the right place to `PLACES` and press C |
 | Wrong units after a reset | Button A toggles and remembers them; `UNITS` is only the starting value |
 

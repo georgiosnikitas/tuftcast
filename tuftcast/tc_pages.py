@@ -282,14 +282,14 @@ def splash(status, t):
     pill(x, 206, 30, 4, WHITE)
 
 
-def failure(title, detail, t):
+def failure(title, detail, t, action="Press B to try again"):
     icon(td.FOG, False, 160, 84, 90, t)
     put_c(title, 160, 142, 20)
     y = 166
     for line in wrap(detail, 13, 270):
         put_c(line, 160, y, 13, DIM)
         y += 17
-    put_c("Press B to try again", 160, 208, 13, WHITE)
+    put_c(action, 160, 208, 13, WHITE)
 
 
 # ---------------------------------------------------------------------- pages
