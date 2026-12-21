@@ -1,8 +1,8 @@
 # Mockups
 
-Every screen of tufycast, 640×480 (the badge's 320×240 at 2×).
+Every screen view of tufycast, 640×480 (the badge's 320×240 at 2×), including the extra views on each of its six navigation pages.
 
-![The six main screens](overview.png)
+![Overview of the six navigation pages](overview.png)
 
 ## What these are
 

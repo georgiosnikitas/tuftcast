@@ -1,10 +1,20 @@
 # tufycast
 
-A weather station for the Pimoroni **Badgeware Tufty 2350**. It finds roughly where you are from your IP address and shows the forecast from [Open-Meteo](https://open-meteo.com/) on six full-screen pages, over a backdrop that animates with the weather (sun, clouds, rain, snow, storms, fog, day and night).
+[![CodeQL: GitHub Security](https://img.shields.io/badge/CodeQL-GitHub-24292f)](https://github.com/github/codeql)
+[![Advanced Security: GitHub dashboard](https://img.shields.io/badge/Advanced%20Security-GitHub-24292f)](https://github.com/georgiosnikitas/tuftcast/security)
+[![Tests: unittest](https://img.shields.io/badge/Tests-unittest-blue)](tests/)
+[![Hardware: Pimoroni Tufty 2350](https://img.shields.io/badge/Hardware-Pimoroni%20Tufty%202350-c51a4a)](https://shop.pimoroni.com/products/tufty-2350)
+[![Programming language: Python (MicroPython)](https://img.shields.io/badge/Programming%20language-Python%20%28MicroPython%29-3776ab)](https://github.com/georgiosnikitas/tuftcast/languages)
+[![Location: approximate IP geolocation](https://img.shields.io/badge/Location-approximate%20IP%20geolocation-5b8c5a)](#good-to-know)
+[![Weather: Open-Meteo](https://img.shields.io/badge/Weather-Open--Meteo-4a90e2)](https://open-meteo.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/georgiosnikitas)
+
+A weather station for the Pimoroni **Badgeware Tufty 2350**. It finds roughly where you are from your IP address and shows the forecast from [Open-Meteo](https://open-meteo.com/) across six navigation pages, with 29 selectable screen views for a 7-day forecast, plus loading and no-data screens. The backdrop animates with the weather (sun, clouds, rain, snow, storms, fog, day and night).
 
 No API keys, no accounts.
 
-![The six screens](mockups/overview.png)
+![Overview of the six navigation pages](mockups/overview.png)
 
 Every screen and view is in [mockups/](mockups). These are renders of the real code with sample data, not photos of the badge.
 ## Buttons
@@ -52,8 +62,19 @@ To update, grab `tufty-v3.1.1-micropython-with-filesystem.uf2` from the [firmwar
    WIFI_PASSWORD = "your password"
    ```
 
-3. Copy the whole `tufycast/` folder into the drive's `apps/` folder.
+3. Download `tufycast.zip` from [GitHub Releases](https://github.com/georgiosnikitas/tuftcast/releases) and extract it. Copy the extracted `tufycast/` folder into the drive's `apps/` folder. If you're installing from a checkout, copy its `tufycast/` folder instead.
 4. Eject, press RESET, and pick **tufycast** from the menu.
+
+### Publishing a release
+
+After merging the changes you want to ship, tag that commit with a version in `vMAJOR.MINOR.PATCH` format and push the tag:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+GitHub Actions publishes the release with generated release notes and attaches `tufycast.zip` from the tagged commit. No manual release creation is needed.
 
 ## Settings
 
@@ -99,7 +120,7 @@ tufycast/         the app: copy only this folder to the badge
 ├── tc_net.py     Wi-Fi, IP location, geocoding, forecast requests
 ├── tc_data.py    weather model, units, formatting, moon phase, outlook text
 ├── tc_art.py     colours, icons, animated weather backdrop
-├── tc_pages.py   the six screens and the header / footer
+├── tc_pages.py   six page renderers, extra views, and the header / footer
 ├── tc_coffee.py  the Buy Me a Coffee link and its QR code (generated, see below)
 ├── bmc-logo.png  the Buy Me a Coffee logo
 └── icon.png      menu icon
