@@ -1,0 +1,127 @@
+# tufycast
+
+A weather station for the Pimoroni **Badgeware Tufty 2350**. It finds roughly where you are from your IP address and shows the forecast from [Open-Meteo](https://open-meteo.com/) on six full-screen pages, over a backdrop that animates with the weather (sun, clouds, rain, snow, storms, fog, day and night).
+
+No API keys, no accounts.
+
+![The six screens](mockups/overview.png)
+
+Every screen and view is in [mockups/](mockups). These are renders of the real code with sample data, not photos of the badge.
+## Buttons
+
+| Button | Does |
+|---|---|
+| **UP** | Next screen (wraps around). **Hold** it for the previous screen |
+| **DOWN** | More on this screen: steps through its extra views (see below), then back to the main one. Changing screen resets it |
+| **A** | Switch units: °C, km/h, mm  ⇄  °F, mph, in (remembered) |
+| **B** | Refresh now (looks up your location again if you're on *Auto*) |
+| **C** | Next place: *Auto (IP)* → the places in `config.py` → back to Auto |
+| **HOME** | Back to the badge menu |
+
+The bottom bar always shows what A, B and C will do right now, and briefly confirms the result ("Weather updated", "Update failed"). The dots on the right edge show where you are: *Now* is at the bottom and UP moves the marker up. The little ▼ under them lights up once you've dived into a screen with DOWN.
+
+## Screens
+
+| # | Screen | Main view | DOWN shows |
+|---|---|---|---|
+| 1 | **Now** | Big temperature and animated icon, feels-like, today's high/low, wind, humidity, rain chance | **Outlook**: the next 24 hours in a sentence ("Rain from 15:00") plus what to do about it ("Take an umbrella") |
+| 2 | **Hourly** | The next 24 hours: icons and temperatures every 4 hours, a temperature curve and rain-chance bars | **Rain chance**: the same strip and curve for rain probability, with the peak |
+| 3 | **Week** | 7-day forecast with highs, lows and rain chance | **A card per day**: high, low, rain chance, rain amount, UV and wind for Today, Tomorrow, Wednesday… |
+| 4 | **Details** | Tiles for wind (with direction and gusts), humidity, UV index, pressure, cloud cover and rain today | **A chart per measurement**: wind, humidity, UV, pressure, clouds, rain chance over the next 24 hours, with the trend and peak |
+| 5 | **Sun & Moon** | Sunrise, sunset, daylight length, moon phase and how much of it is lit | **Day by day**: the same for the next 6 days |
+| 6 | **Location** | The place, coordinates, how the location was found, timezone, last update, battery and Wi-Fi network | **Buttons**: a cheat sheet of what each button does, then **Buy me a coffee**: a QR code and link to scan with your phone |
+
+## Install
+
+1. Connect the badge to your computer, then **double-tap RESET** so it shows up as a drive.
+2. Put your Wi-Fi details in `secrets.py` on the drive (if they aren't there already):
+
+   ```python
+   WIFI_SSID = "your network"
+   WIFI_PASSWORD = "your password"
+   ```
+
+3. Copy the whole `tufycast/` folder into the drive's `apps/` folder.
+4. Eject, press RESET, and pick **tufycast** from the menu.
+
+## Settings
+
+Edit `tufycast/config.py` on the badge:
+
+| Setting | Default | |
+|---|---|---|
+| `UNITS` | `"metric"` | Starting units (`"metric"` or `"imperial"`). Button A overrides and remembers. |
+| `CLOCK_24H` | `True` | 24-hour clock, or `False` for 12-hour am/pm |
+| `REFRESH_MINUTES` | `30` | Automatic refresh interval, `0` = only when you press B |
+| `PLACES` | London, New York, Tokyo, Sydney | Places button C cycles through. Anything the Open-Meteo geocoder understands; add a country to disambiguate (`"Paris, France"`). |
+
+## How it behaves
+
+- The last forecast is saved, so the app opens instantly with a "Saved copy" while it refreshes in the background. If you're offline you still see the last data (clock hidden, hint says *Retry*).
+- A failed refresh never blanks the screen; it shows a toast and retries after two minutes.
+- The full-screen error page only appears when there is no data at all. Press B to try again.
+- Pressing C several times quickly only fetches the place you stop on.
+- A forecast saved by an older version has no wind, humidity, pressure, cloud or UV trends, so those charts fill in after the first refresh.
+
+## Good to know
+
+- **IP location is approximate.** It usually gets the right city, sometimes just the right region, and a VPN will move you. Use `PLACES` and button C if it's off.
+- Location is looked up with ipwho.is, falling back to geojs.io and ip-api.com. Places come from Open-Meteo's geocoder.
+- Built and checked against the real Open-Meteo and geolocation APIs and a desktop mock of the Badgeware drawing API, **not yet run on a physical badge**. If the frame rate feels low or any text sits a pixel or two off, that's the part to tune (the drawing code is in `tc_art.py` and `tc_pages.py`).
+
+## Troubleshooting
+
+| Symptom | Try |
+|---|---|
+| "Missing Details!" or "WiFi Connection Failed / Timed Out" (the badge's own error screen) | Check `WIFI_SSID` / `WIFI_PASSWORD` in `secrets.py` (2.4 GHz networks only) |
+| "Can't get the weather" | Wi-Fi is up but the internet isn't reachable, or the services are down. Press B to retry |
+| Wrong city | Add the right place to `PLACES` and press C |
+| Wrong units after a reset | Button A toggles and remembers them; `UNITS` is only the starting value |
+
+## Files
+
+```
+tufycast/         the app: copy only this folder to the badge
+├── __init__.py   app: state, buttons, background fetching, transitions
+├── config.py     your settings
+├── tc_net.py     Wi-Fi, IP location, geocoding, forecast requests
+├── tc_data.py    weather model, units, formatting, moon phase, outlook text
+├── tc_art.py     colours, icons, animated weather backdrop
+├── tc_pages.py   the six screens and the header / footer
+├── tc_coffee.py  the Buy Me a Coffee link and its QR code (generated, see below)
+├── bmc-logo.png  the Buy Me a Coffee logo
+└── icon.png      menu icon
+tests/            unit tests (run on your computer, not copied to the badge)
+mockups/          pictures of every screen (see mockups/README.md)
+tools/            make_coffee_qr.py regenerates tc_coffee.py; make_mockups.py regenerates mockups/
+LICENSE           MIT
+```
+
+## Buy me a coffee
+
+If tufycast is useful to you: on the **Location** screen press **DOWN** twice and scan the QR code with your phone, or type the link shown. It works offline, because the code is stored in the app and nothing is sent from the badge.
+
+Forking it? Point it at your own page. The link can be at most 42 characters:
+
+```
+pip install qrcode
+python3 tools/make_coffee_qr.py https://buymeacoffee.com/yourname
+```
+
+The cup is the official Buy Me a Coffee logo. It belongs to Buy Me a Coffee and is not covered by this project's MIT license.
+
+## Tests
+
+The tests run on a normal computer with plain Python 3 and nothing to install. The badge's drawing API, Wi-Fi and buttons are replaced by small fakes in `tests/support.py`, and the Open-Meteo replies are hand-built in `tests/fixtures.py`, so no network or badge is needed:
+
+```
+python3 -m unittest discover -s tests
+```
+
+They cover the weather model and formatters, the outlook sentences, the networking helpers (percent-encoding, name cleaning, the IP-location fallbacks, the forecast request), the button logic (UP tap and hold, DOWN views, A/B/C), the fetch, failure and retry flow, the stored QR code (its structure, and that it decodes to the link shown on screen), and a render of every screen and view in several kinds of weather so a drawing crash shows up before it reaches the badge.
+
+The fakes can't tell you how it looks or how fast it runs on the real screen.
+
+## License
+
+[MIT](LICENSE)
