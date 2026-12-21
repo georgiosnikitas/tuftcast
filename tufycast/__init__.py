@@ -9,6 +9,12 @@ Settings live in config.py. Location comes from your IP address, the forecast
 from Open-Meteo.
 """
 
+try:
+    badge
+except NameError:
+    # The firmware the badge ships with (v1) has no `badge`; v2 and later do
+    raise RuntimeError("Needs Badgeware firmware v3.0 or newer. Update it: github.com/pimoroni/tufty2350/releases")
+
 import gc
 
 import config

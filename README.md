@@ -31,6 +31,17 @@ The bottom bar always shows what A, B and C will do right now, and briefly confi
 | 5 | **Sun & Moon** | Sunrise, sunset, daylight length, moon phase and how much of it is lit | **Day by day**: the same for the next 6 days |
 | 6 | **Location** | The place, coordinates, how the location was found, timezone, last update, battery and Wi-Fi network | **Buttons**: a cheat sheet of what each button does, then **Buy me a coffee**: a QR code and link to scan with your phone |
 
+## Requirements
+
+Badgeware firmware **v3.0.0 or newer** (built and checked against v3.1.1). The badge may ship with the older v1 firmware, which has a different programming interface, so tufycast won't run on it: you'd see *"Needs Badgeware firmware v3.0 or newer"*, or `NameError: name 'badge' isn't defined` from an older copy of the app.
+
+To update, grab `tufty-v3.1.1-micropython-with-filesystem.uf2` from the [firmware releases](https://github.com/pimoroni/tufty2350/releases/latest), then:
+
+1. Copy off anything of your own on the badge: **updating erases its storage**.
+2. Hold **BOOT** on the back, tap **RESET**, release **BOOT**. A drive called **RP2350** appears.
+3. Drag the `.uf2` file onto it. The badge flashes itself and restarts.
+4. Continue with *Install* below.
+
 ## Install
 
 1. Connect the badge to your computer, then **double-tap RESET** so it shows up as a drive.
@@ -73,6 +84,7 @@ Edit `tufycast/config.py` on the badge:
 
 | Symptom | Try |
 |---|---|
+| "Needs Badgeware firmware v3.0 or newer", or `NameError: name 'badge' isn't defined` | The badge's firmware is too old: see *Requirements*. (Also what you get running the app on a computer instead of the badge.) |
 | "Missing Details!" or "WiFi Connection Failed / Timed Out" (the badge's own error screen) | Check `WIFI_SSID` / `WIFI_PASSWORD` in `secrets.py` (2.4 GHz networks only) |
 | "Can't get the weather" | Wi-Fi is up but the internet isn't reachable, or the services are down. Press B to retry |
 | Wrong city | Add the right place to `PLACES` and press C |
