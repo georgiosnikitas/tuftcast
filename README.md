@@ -1,4 +1,4 @@
-# tuftcast
+# Tuftcast
 
 [![CodeQL workflow status on main](https://github.com/georgiosnikitas/tuftcast/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main)](https://github.com/georgiosnikitas/tuftcast/actions/workflows/github-code-scanning/codeql)
 [![Advanced Security enabled](https://img.shields.io/badge/Advanced%20Security-enabled-brightgreen)](https://github.com/georgiosnikitas/tuftcast/security)
