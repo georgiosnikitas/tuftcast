@@ -139,16 +139,16 @@ class NavigationTests(AppCase):
         self.settle()
         self.assertEqual(self.app.page, 0)
 
-    def test_location_has_buttons_and_coffee_views_and_draws_them(self):
+    def test_location_has_lights_buttons_and_coffee_views_and_draws_them(self):
         self.ready()
         self.app.page = 5
         seen = []
-        for _ in range(4):
+        for _ in range(5):
             self.step(press=("UP",))
             seen.append(self.app.sub)
             for _frame in range(8):  # let the view's entrance animation run through its frames
                 self.step(60)
-        self.assertEqual(seen, [1, 2, 0, 1])
+        self.assertEqual(seen, [1, 2, 3, 0, 1])
 
     def test_leaving_a_screen_resets_its_view(self):
         self.ready()
@@ -248,6 +248,31 @@ class ButtonTests(AppCase):
         with mock.patch.object(self.mod.config, "UNITS", "imperial"):
             self.assertTrue(self.mod.imperial())
 
+    def test_weather_lights_menu_toggles_and_remembers_without_changing_units(self):
+        self.ready()
+        self.app.page = 5
+        self.step(press=("UP",))
+        self.assertEqual(self.app.sub, 1)
+        self.step(press=("A",))
+        self.assertFalse(self.mod.store["weather_lights"])
+        self.assertFalse(support.FakeState.saved["tufycast"]["weather_lights"])
+        self.assertIsNone(self.mod.store["units"])
+        self.assertEqual(self.app.toast_msg, "Weather lights off")
+        self.step(press=("A",))
+        self.assertTrue(support.FakeState.saved["tufycast"]["weather_lights"])
+        self.assertEqual(self.app.toast_msg, "Weather lights on")
+        self.step(press=("UP",))
+        self.step(press=("A",))
+        self.assertTrue(self.mod.imperial())
+
+    def test_saved_weather_light_preference_is_loaded(self):
+        def load(_name, store):
+            store.update({"weather_lights": False})
+
+        with mock.patch.object(support.FakeState, "load", side_effect=load):
+            mod, _badge = support.load_app(PLACES)
+        self.assertFalse(mod.store["weather_lights"])
+
     def test_b_starts_a_manual_refresh(self):
         self.patch_net()
         self.ready()
@@ -302,6 +327,109 @@ class ButtonTests(AppCase):
 
 
 class FetchTests(AppCase):
+    def test_case_lights_breathe_until_a_fetch_succeeds_fails_or_is_canceled(self):
+        self.mod.store["weather_lights"] = False
+        for outcome in ("success", "failure", "cancel"):
+            with self.subTest(outcome=outcome):
+                app = self.mod.App()
+                with mock.patch.object(app, "fetch", job((PLACE, RAW),
+                        error=ValueError("test failure") if outcome == "failure" else None, frames=5)):
+                    def tick(dt, **events):
+                        frame(app, self.badge, dt, **events)
+                        return self.badge.light
+
+                    self.assertEqual(tick(16), 0)
+                    rising = tick(550)
+                    peak = tick(550)
+                    falling = tick(550)
+                    self.assertGreater(rising, 0)
+                    self.assertGreater(peak, rising)
+                    self.assertLess(peak, 0.4)
+                    self.assertAlmostEqual(falling, rising)
+                    if outcome == "cancel":
+                        self.assertEqual(tick(16, press=("C",)), falling)
+                        app.start_at = None
+                    else:
+                        self.assertGreater(tick(16), 0)
+                        self.assertGreater(tick(16), 0)
+                        falling = self.badge.light
+                        self.assertEqual(tick(16), falling)
+                    self.assertIsNone(app.job)
+                    self.assertEqual(app.failed, outcome == "failure")
+                    self.assertGreater(tick(250), 0)
+                    self.assertLess(self.badge.light, falling)
+                    self.assertEqual(tick(250), 0)
+
+    def test_weather_mood_yields_to_fetch_and_resumes_afterward(self):
+        self.ready()
+        self.patch_net(connect=job(frames=5))
+        self.step()
+        self.step(500)
+        before = self.badge.lights
+        self.assertGreater(max(before), 0)
+        self.step(press=("B",))
+        self.assertEqual(self.badge.lights, before)
+        self.step(1100)
+        self.assertAlmostEqual(self.badge.light, self.mod.LIGHT_PEAK)
+        self.run_until(lambda: self.app.job is None)
+        finished = self.badge.lights
+        self.step(500)
+        for actual, expected in zip(self.badge.lights, self.mod.tc_lights.weather(self.app.wx.kind, self.badge.ticks)):
+            self.assertAlmostEqual(actual, expected)
+        self.assertNotEqual(self.badge.lights, finished)
+
+    def test_no_weather_and_disabled_mood_fade_to_off_but_fetch_still_lights(self):
+        self.ready()
+        self.step()
+        self.step(500)
+        self.assertGreater(max(self.badge.lights), 0)
+        self.mod.store["weather_lights"] = False
+        before = self.badge.lights
+        self.step()
+        self.assertEqual(self.badge.lights, before)
+        self.step(250)
+        self.assertTrue(all(0 <= now <= prev for now, prev in zip(self.badge.lights, before)))
+        self.step(250)
+        self.assertEqual(self.badge.lights, (0.0,) * 4)
+        self.patch_net(connect=job(frames=5))
+        self.step(press=("B",))
+        self.step(1100)
+        self.assertGreater(self.badge.light, 0)
+        self.app.cancel()
+        self.app.wx = None
+        self.step()
+        self.step(500)
+        self.assertEqual(self.badge.lights, (0.0,) * 4)
+
+    def test_weather_changes_crossfade_and_do_not_depend_on_day_or_night(self):
+        self.ready(raw=fixtures.forecast(current={"weather_code": 0, "is_day": 1}))
+        self.step()
+        self.step(500)
+        clear = self.badge.lights
+        self.app.show(fixtures.forecast(current={"weather_code": 3, "is_day": 1}), PLACE, False)
+        self.step()
+        self.assertEqual(self.badge.lights, clear)
+        self.step(250)
+        middle = self.badge.lights
+        self.assertTrue(all(0.07 < level < 0.15 for level in middle))
+        self.step(250)
+        self.assertTrue(all(abs(level - 0.07) < 1e-8 for level in self.badge.lights))
+        self.app.show(fixtures.forecast(current={"weather_code": 3, "is_day": 0}), PLACE, False)
+        self.step(500)
+        self.assertTrue(all(abs(level - 0.07) < 1e-8 for level in self.badge.lights))
+
+    def test_header_updates_with_sampled_signal_and_remaining_battery(self):
+        self.ready()
+        self.badge.battery = 37
+        with mock.patch.object(self.net, "signal_bars", side_effect=[2, 0]) as signal, \
+                mock.patch.object(self.mod.pg, "header") as header:
+            self.step()
+            self.assertEqual(header.call_args.args[-2:], (37, 2))
+            self.step(dt=500)
+            signal.assert_called_once()
+            self.step(dt=1500)
+            self.assertEqual(header.call_args.args[-2:], (37, 0))
+
     def test_unreachable_wifi_shows_app_error_and_manual_retry_recovers(self):
         wlan = mock.Mock()
         wlan.isconnected.return_value = False

@@ -155,6 +155,26 @@ class ConnectTests(unittest.TestCase):
         self.assertEqual(drive(tc_net.connect()), (None, 0))
         self.wlan.connect.assert_not_called()
 
+    def test_signal_bars_use_live_rssi_without_starting_wifi(self):
+        self.assertEqual(tc_net.signal_bars(), 0)
+        self.wlan.status.assert_not_called()
+        self.wlan.isconnected.return_value = True
+        for rssi, bars in ((-55, 3), (-56, 2), (-70, 2), (-71, 1)):
+            self.wlan.status.return_value = rssi
+            self.assertEqual(tc_net.signal_bars(), bars)
+            self.wlan.status.assert_called_with("rssi")
+        self.wlan.isconnected.return_value = False
+        self.assertEqual(tc_net.signal_bars(), 0)
+        self.wlan.active.assert_not_called()
+        self.wlan.connect.assert_not_called()
+
+    def test_signal_read_error_is_reported_without_breaking_the_header(self):
+        self.wlan.isconnected.return_value = True
+        self.wlan.status.side_effect = OSError("link lost")
+        with mock.patch("builtins.print") as report:
+            self.assertEqual(tc_net.signal_bars(), 0)
+        report.assert_called_once()
+
     def test_unreachable_access_point_reports_failure_and_can_retry(self):
         self.wlan.status.return_value = -2
         for _ in range(2):

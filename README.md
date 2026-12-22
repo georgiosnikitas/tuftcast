@@ -23,13 +23,28 @@ Every screen and view is in [mockups/](mockups). These are renders of the real c
 | Button | Does |
 |---|---|
 | **DOWN** | Next screen (wraps around). **Hold** it for the previous screen |
-| **UP** | More on this screen: steps through its extra views (see below), then back to the main one. Changing screen resets it |
-| **A** | Switch units: °C, km/h, mm  ⇄  °F, mph, in (remembered) |
+| **UP** | More on this screen: steps through its extra views (see below), then back to the main one. Where there are several, small dots at the top right of the card show which one you're on. Changing screen resets it |
+| **A** | Switch units: °C, km/h, mm  ⇄  °F, mph, in (remembered). On the weather-lights view, toggle the lights instead |
 | **B** | Refresh now (looks up your location again if you're on *Auto*) |
 | **C** | Next place: *Auto (IP)* → the places in `config.py` → back to Auto |
 | **HOME** | Back to the badge menu |
 
 The bottom bar always shows what A, B and C will do right now, and briefly confirms the result ("Weather updated", "Update failed"). The dots on the right edge show where you are: *Now* is at the top and DOWN moves the marker down, while the screens slide up to match. The little ▲ above them lights up once you've dived into a screen with UP.
+
+The top bar shows Wi-Fi signal strength just left of the battery icon and its remaining percentage. Dim Wi-Fi bars mean no signal reading is available. The case LEDs show an ambient pattern for the current weather. They pulse together while fetching, then fade back to the weather pattern.
+
+To turn weather lights on or off, go to **Location**, press **UP** once for **Weather lights**, then press **A**. The choice is remembered. The fetching pulse still works when weather lights are off.
+
+| Weather | Ambient lights |
+|---|---|
+| Clear | Steady glow |
+| Partly cloudy | Slow breathing glow |
+| Cloudy | Dim steady glow |
+| Fog | Extra-slow breathing glow |
+| Drizzle | Gentle sweep |
+| Rain | Faster sweep |
+| Snow | Staggered twinkles |
+| Storm | Soft double pulse, then a pause |
 
 ## Screens
 
@@ -40,7 +55,7 @@ The bottom bar always shows what A, B and C will do right now, and briefly confi
 | 3 | **Week** | 7-day forecast with highs, lows and rain chance | **A card per day**: high, low, rain chance, rain amount, UV and wind for Today, Tomorrow, Wednesday… |
 | 4 | **Details** | Tiles for wind (with direction and gusts), humidity, UV index, pressure, cloud cover and rain today | **A chart per measurement**: wind, humidity, UV, pressure, clouds, rain chance over the next 24 hours, with the trend and peak |
 | 5 | **Sun & Moon** | Sunrise, sunset, daylight length, moon phase and how much of it is lit | **Day by day**: the same for the next 6 days |
-| 6 | **Location** | The place, coordinates, how the location was found, timezone, last update, battery and Wi-Fi network | **Buttons**: a cheat sheet of what each button does, then **Buy me a coffee**: a QR code and link to scan with your phone |
+| 6 | **Location** | The place, coordinates, how the location was found, timezone, last update, battery and Wi-Fi network | **Weather lights**: on/off; **Buttons**: a cheat sheet; **Buy me a coffee**: a QR code and link |
 
 ## Requirements
 
@@ -120,6 +135,7 @@ tuftcast/         the app: copy only this folder to the badge
 ├── config.py     your settings
 ├── tc_net.py     Wi-Fi, IP location, geocoding, forecast requests
 ├── tc_data.py    weather model, units, formatting, moon phase, outlook text
+├── tc_lights.py  ambient case-light patterns for each weather condition
 ├── tc_art.py     colours, icons, animated weather backdrop
 ├── tc_pages.py   six page renderers, extra views, and the header / footer
 ├── tc_coffee.py  the Buy Me a Coffee link and its QR code (generated, see below)

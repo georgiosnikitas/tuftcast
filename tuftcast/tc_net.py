@@ -19,6 +19,25 @@ class NetError(Exception):
     pass
 
 
+def signal_bars():
+    """Return 0-3 bars for the station's current signal, without starting Wi-Fi."""
+    import network
+
+    wlan = network.WLAN(network.STA_IF)
+    if not wlan.isconnected():
+        return 0
+    try:
+        rssi = wlan.status("rssi")
+    except OSError as err:
+        print("Can't read Wi-Fi signal:", err)
+        return 0
+    if rssi >= -55:
+        return 3
+    if rssi >= -70:
+        return 2
+    return 1
+
+
 def connect():
     """Connect without the firmware Wi-Fi helper's fatal error screen."""
     import network

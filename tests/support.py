@@ -32,12 +32,18 @@ class FakeBadge:
         self.down = set()
         self.up = set()
         self.battery = 80
+        self.light = 0.0
+        self.lights = (0.0,) * 4
 
     def mode(self, _mode):
         pass
 
     def battery_level(self):
         return self.battery
+
+    def caselights(self, *levels):
+        self.lights = levels * 4 if len(levels) == 1 else levels
+        self.light = self.lights[0]
 
     def pressed(self, button):
         return button in self.down
@@ -68,6 +74,10 @@ def install_firmware():
         wifi = types.ModuleType("wifi")
         wifi.connect = lambda: True
         sys.modules["wifi"] = wifi
+
+    if "network" not in sys.modules:
+        station = types.SimpleNamespace(isconnected=lambda: False)
+        sys.modules["network"] = types.SimpleNamespace(STA_IF=0, WLAN=lambda _mode: station)
 
     if hasattr(builtins, "badge") and isinstance(builtins.badge, FakeBadge):
         builtins.badge.reset()

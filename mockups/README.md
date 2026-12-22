@@ -29,8 +29,9 @@ Files are named by screen number, then a letter for each view that **UP** steps 
 | **5 Sun & Moon** | [05a-sun-moon-today](screens/05a-sun-moon-today.png) | |
 | | [05b-sun-moon-tomorrow](screens/05b-sun-moon-tomorrow.png) … [05g-sun-moon-thursday](screens/05g-sun-moon-thursday.png) | UP: day by day |
 | **6 Location** | [06a-location](screens/06a-location.png) | |
-| | [06b-location-buttons](screens/06b-location-buttons.png) | UP: what each button does |
-| | [06c-location-buy-me-a-coffee](screens/06c-location-buy-me-a-coffee.png) | UP again: the QR code |
+| | [06b-location-weather-lights](screens/06b-location-weather-lights.png) | UP: turn ambient weather lights on or off |
+| | [06c-location-buttons](screens/06c-location-buttons.png) | UP again: what each button does |
+| | [06d-location-buy-me-a-coffee](screens/06d-location-buy-me-a-coffee.png) | UP again: the QR code |
 
 ## Skies
 

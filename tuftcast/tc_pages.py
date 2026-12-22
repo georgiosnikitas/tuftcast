@@ -19,12 +19,13 @@ BY1 = 212
 BW = BX1 - BX0
 
 PAGE_NAMES = ("Now", "Hourly", "Week", "Details", "Sun & Moon", "Location")
+LOCATION_VIEWS = 4  # the place itself, then weather lights, buttons and the coffee link
 
 
 def modes(page, wx):
     """How many views the UP button cycles through on a page."""
     days = len(wx.d_max)
-    return (2, 2, days + 1, 7, days, 3)[page]
+    return (2, 2, days + 1, 7, days, LOCATION_VIEWS)[page]
 
 
 class Ctx:
@@ -41,6 +42,7 @@ class Ctx:
         self.source = ""
         self.updated = ""
         self.battery = 0
+        self.weather_lights = True
         self.ssid = ""
 
 
@@ -105,20 +107,29 @@ def battery_glyph(x, cy, level):
     screen.pen = DIM
     screen.shape(shape.rounded_rectangle(x, cy - 5, 19, 10, 2.5).stroke(1, shape.ALIGN_INNER))
     screen.shape(shape.rounded_rectangle(x + 19.5, cy - 2, 2, 4, 1))
-    fill = max(1.0, 15 * level / 100.0)
-    screen.pen = colour
-    screen.shape(shape.rounded_rectangle(x + 2, cy - 3, fill, 6, 1.2))
+    if level > 0:
+        fill = max(1.0, 15 * level / 100.0)
+        screen.pen = colour
+        screen.shape(shape.rounded_rectangle(x + 2, cy - 3, fill, 6, 1.2))
 
 
-def header(city, clock_text, battery):
+def wifi_glyph(cx, cy, bars):
+    base = cy + 5
+    disc(cx, base, 1.25, TEXT if bars else FAINT)
+    for i in range(3):
+        radius = 4 + 3 * i
+        arc(cx, base, radius - 1.5, radius, 312, 408, TEXT if i < bars else FAINT)
+
+
+def header(city, clock_text, battery, signal):
     cy = 15
+    right = put_r(clock_text, BX1, cy, 16) - 10 if clock_text else BX1
+    battery_x = put_r("%d%%" % battery, right, cy, 12) - 26
+    battery_glyph(battery_x, cy, battery)
+    wifi_x = battery_x - 17
+    wifi_glyph(wifi_x, cy, signal)
     _pin(19, cy - 1)
-    put(fit(city, 16, 175), 31, cy, 16)
-    if clock_text:
-        left = put_r(clock_text, BX1, cy, 16)
-        battery_glyph(left - 33, cy, battery)
-    else:
-        battery_glyph(BX1 - 22, cy, battery)
+    put(fit(city, 16, min(175, wifi_x - 50)), 31, cy, 16)
 
 
 def _tri(cx, cy, up, alpha):
@@ -188,11 +199,14 @@ def _key(x, cy, letter):
     put_c(letter, x, cy, 11, WHITE)
 
 
-def _keys(imp, busy, stale, next_city, t, cy):
+def _keys(imp, busy, stale, next_city, t, cy, lights=False):
     _key(21, cy, "A")
-    x = put("to ", 34, cy, 13, DIM)
-    x = degree(x, cy, 13, DIM)
-    put("C" if imp else "F", x, cy, 13, DIM)
+    if lights:
+        put("Toggle", 34, cy, 13, DIM)
+    else:
+        x = put("to ", 34, cy, 13, DIM)
+        x = degree(x, cy, 13, DIM)
+        put("C" if imp else "F", x, cy, 13, DIM)
 
     _key(118, cy, "B")
     if busy:
@@ -233,7 +247,7 @@ def _fades(age):
     return hints_a, note_a
 
 
-def hints(imp, busy, stale, next_city, t, note=None, age=0):
+def hints(imp, busy, stale, next_city, t, note=None, age=0, lights=False):
     """Bottom bar naming what A, B and C do right now. A short note replaces it for a moment."""
     screen.pen = _brush("scrim")
     screen.shape(shape.rectangle(0, 200, W, H - 200))
@@ -242,7 +256,7 @@ def hints(imp, busy, stale, next_city, t, note=None, age=0):
     hints_a, note_a = _fades(age) if note else (1.0, 0.0)
     if hints_a > 0:
         screen.alpha = int(255 * hints_a)
-        _keys(imp, busy, stale, next_city, t, cy)
+        _keys(imp, busy, stale, next_city, t, cy, lights)
     if note_a > 0:
         screen.alpha = int(255 * note_a)
         w = text_w(note, 13) + 32
@@ -747,10 +761,17 @@ def page_sun(c):
     put_c("illuminated", 253, 200, 10, FAINT)
 
 
+def _extra_pips(c, edge):
+    """Which of the Location screen's extra views UP has selected, as dots in the top right
+    corner of the card whose right edge is at `edge` (as the Details screen does)."""
+    count = LOCATION_VIEWS - 1
+    pips(edge - 13.5 - (count - 1) * 4.5, 47, count, c.sub - 1)
+
+
 _HELP = (
     ("UP", "More on this screen"),
     ("DOWN", "Next screen (hold: back)"),
-    ("A", "Switch units"),
+    ("A", "Units / toggle lights"),
     ("B", "Refresh now"),
     ("C", "Next place"),
     ("HOME", "Back to the menu"),
@@ -758,10 +779,11 @@ _HELP = (
 
 
 def _help(c):
-    """First UP view of the Location screen: a reminder of what every button does."""
+    """A reminder of what every button does."""
     se = c.se
     card(12, 32, 286, 180)
     put("BUTTONS", 24, 47, 10, FAINT)
+    _extra_pips(c, BX1)
     for i, (key, what) in enumerate(_HELP):
         cy = 70 + i * 23
         screen.alpha = int(255 * min(1.0, max(0.0, se * 2.2 - i * 0.2)))
@@ -815,7 +837,7 @@ def _step(se, i):
 
 
 def _coffee(c):
-    """Second UP view of the Location screen: say thanks with a coffee."""
+    """Say thanks with a coffee."""
     se = c.se
     qx = BX1 - QR_SIDE
     qy = BY0 + 3
@@ -825,6 +847,7 @@ def _coffee(c):
 
     screen.alpha = _step(se, 0)
     card(BX0, qy, qx - gap - BX0, QR_SIDE)
+    _extra_pips(c, qx - gap)
     pill(cx - 28, qy + 8, 56, 66, rgb(0xFFFFFF), 10)
     cup = _cup()
     if cup is not None:
@@ -851,11 +874,24 @@ def _coffee(c):
     screen.alpha = 255
 
 
+def _light_settings(c):
+    card(12, 32, 286, 180)
+    put("WEATHER LIGHTS", 24, 47, 10, FAINT)
+    _extra_pips(c, BX1)
+    put("On" if c.weather_lights else "Off", 24, 87, 30)
+    for i, line in enumerate(wrap("Soft case lights reflect the current weather.", 13, 240)):
+        put(line, 24, 123 + i * 18, 13, DIM)
+    put("Press A to turn off" if c.weather_lights else "Press A to turn on", 24, 181, 13)
+
+
 def page_info(c):
     if c.sub == 1:
-        _help(c)
+        _light_settings(c)
         return
     if c.sub == 2:
+        _help(c)
+        return
+    if c.sub == 3:
         _coffee(c)
         return
     wx = c.wx

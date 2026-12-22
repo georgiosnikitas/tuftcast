@@ -321,6 +321,9 @@ class FakeBadge:
     def battery_level(self):
         return self.battery
 
+    def caselights(self, *_levels):
+        pass
+
     def pressed(self, _button):
         return False
 
@@ -518,6 +521,8 @@ class Studio:
         app.battery_at = self.T0
         app.battery = badge.battery
         badge.ticks = self.T0 + self.NOW
+        app.signal_at = badge.ticks
+        app.signal = 3
         app.update()
         return self.screen.to_image()
 
@@ -554,7 +559,7 @@ def screens(studio, raw):
         2: ["overview"] + [slug(wx.long_day(i)) for i in range(days)],
         3: ["overview", "wind", "humidity", "uv-index", "pressure", "clouds", "rain-chance"],
         4: [slug(wx.long_day(i)) for i in range(days)],
-        5: ["", "buttons", "buy-me-a-coffee"],
+        5: ["", "weather-lights", "buttons", "buy-me-a-coffee"],
     }
     yield "00a-loading", studio.splash(), False
     yield "00b-no-connection", studio.failure(), False

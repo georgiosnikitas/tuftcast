@@ -97,7 +97,7 @@ class FormatHelperTests(unittest.TestCase):
 
 class ModesTests(unittest.TestCase):
     def test_counts_per_page(self):
-        self.assertEqual([pg.modes(p, weather()) for p in range(len(pg.PAGES))], [2, 2, 8, 7, 7, 3])
+        self.assertEqual([pg.modes(p, weather()) for p in range(len(pg.PAGES))], [2, 2, 8, 7, 7, 4])
 
     def test_week_and_sun_follow_the_number_of_days(self):
         wx = weather()
@@ -197,10 +197,64 @@ class RenderSmokeTests(unittest.TestCase):
 
 
 class ChromeSmokeTests(unittest.TestCase):
-    def test_header_with_and_without_a_clock(self):
-        pg.header("Testville", "19:05", 80)
-        pg.header("Testville", None, 5)
-        pg.header("A" * 80, "7:05 PM", 100)
+    def test_lights_menu_shows_state_and_contextual_button_hint(self):
+        ctx = pg.Ctx()
+        ctx.wx = weather()
+        ctx.sub = 1
+        for enabled, expected in ((True, "Press A to turn off"), (False, "Press A to turn on")):
+            ctx.weather_lights = enabled
+            builtins.screen.text.reset_mock()
+            pg.page_info(ctx)
+            self.assertIn(expected, [call.args[0] for call in builtins.screen.text.call_args_list])
+        with mock.patch.object(pg, "put") as put:
+            pg.hints(False, False, False, None, 1000, lights=True)
+        self.assertIn("Toggle", [call.args[0] for call in put.call_args_list])
+
+    def test_location_extra_views_show_which_one_up_has_selected(self):
+        ctx = pg.Ctx()
+        ctx.wx = weather()
+        for sub in range(pg.LOCATION_VIEWS):
+            with self.subTest(sub=sub), mock.patch.object(pg, "pips") as pips:
+                ctx.sub = sub
+                pg.page_info(ctx)
+            if sub == 0:
+                pips.assert_not_called()  # the place itself is the main view, as the Details tiles are
+                continue
+            pips.assert_called_once()
+            cx, _, count, index = pips.call_args.args
+            self.assertEqual((count, index), (pg.LOCATION_VIEWS - 1, sub - 1))
+            row_right = cx + (count - 1) * 9 / 2.0 + 4  # the default gap, and half of the wide marker
+            limit = pg.BX1 - pg.QR_SIDE if sub == 3 else pg.BX1  # on the coffee view the code takes the right side
+            self.assertLess(row_right, limit)
+
+    def test_header_fits_wifi_battery_and_percentage_with_and_without_a_clock(self):
+        for clock, level, signal in (("19:05", 80, 2), (None, 0, 0), ("12:05 PM", 100, 3)):
+            with self.subTest(clock=clock, level=level), mock.patch.object(pg, "wifi_glyph") as wifi, \
+                    mock.patch.object(pg, "battery_glyph") as battery:
+                builtins.screen.text.reset_mock()
+                pg.header("A" * 80, clock, level, signal)
+                texts = builtins.screen.text.call_args_list
+                pct, px, _, size = next(c.args for c in texts if c.args[0].endswith("%"))
+                self.assertEqual(pct, "%d%%" % level)
+                wifi_x, _, bars = wifi.call_args.args
+                battery_x, _, battery_level = battery.call_args.args
+                self.assertEqual((bars, battery_level), (signal, level))
+                city, city_x, _, city_size = texts[-1].args
+                self.assertLess(city_x + art.text_w(city, city_size), wifi_x - 8)
+                self.assertLess(wifi_x + 8, battery_x)
+                self.assertLess(battery_x + 22, px)
+                right = px + art.text_w(pct, size)
+                if clock:
+                    self.assertLess(right, texts[0].args[1])
+                else:
+                    self.assertAlmostEqual(right, pg.BX1)
+
+    def test_wifi_glyph_lights_only_the_connected_bars(self):
+        for bars in (0, 1, 2, 3):
+            with mock.patch.object(pg, "arc") as arc, mock.patch.object(pg, "disc") as dot:
+                pg.wifi_glyph(200, 15, bars)
+            self.assertEqual([c.args[-1] for c in arc.call_args_list], [pg.TEXT] * bars + [pg.FAINT] * (3 - bars))
+            self.assertIs(dot.call_args.args[-1], pg.TEXT if bars else pg.FAINT)
 
     def test_page_dots_for_every_page(self):
         for index in range(6):
@@ -368,7 +422,7 @@ class CoffeeViewTests(unittest.TestCase):
     def draw(self):
         ctx = pg.Ctx()
         ctx.wx = weather()
-        ctx.sub = 2
+        ctx.sub = 3
         ctx.source = "IP address"
         ctx.updated = "Just now"
         builtins.screen.reset_mock()

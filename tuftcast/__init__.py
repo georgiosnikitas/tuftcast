@@ -16,10 +16,12 @@ except NameError:
     raise RuntimeError("Needs Badgeware firmware v3.0 or newer. Update it: github.com/pimoroni/tufty2350/releases")
 
 import gc
+import math
 
 import config
 import tc_art as art
 import tc_data as td
+import tc_lights
 import tc_net
 import tc_pages as pg
 
@@ -44,8 +46,13 @@ SLIDE_MS = 260
 SLIDE_PX = 14
 HOLD_MS = 450
 RETRY_MS = 120000
+SIGNAL_MS = 2000
+LIGHT_PERIOD_MS = 2200
+LIGHT_FADE_MS = 500
+LIGHT_PEAK = 0.28
 
-store = {"units": None, "loc": 0, "auto": None, "geo": {}, "raw": None, "place": None, "raw_loc": 0, "hint": True}
+store = {"units": None, "loc": 0, "auto": None, "geo": {}, "raw": None, "place": None, "raw_loc": 0, "hint": True,
+         "weather_lights": True}
 # Keep the legacy key so an app rename does not discard saved settings or forecast data.
 STATE_KEY = "tufycast"
 State.load(STATE_KEY, store)
@@ -88,6 +95,12 @@ class App:
         self.snaps = None  # None = not tried yet, then True / False
         self.battery = 100
         self.battery_at = -10000
+        self.signal = 0
+        self.signal_at = -SIGNAL_MS
+        self.light = tc_lights.OFF
+        self.light_mode = None
+        self.light_at = badge.ticks
+        self.light_from = tc_lights.OFF
         self.loc = store["loc"] if 0 <= store["loc"] <= len(PLACES) else 0
 
         self.scene.set(td.PARTLY, True)
@@ -204,6 +217,27 @@ class App:
         self.toast_msg = message
         self.toast_at = t
 
+    def update_lights(self, t, fetching):
+        mode = "fetch" if fetching else (self.wx.kind if self.wx is not None and store["weather_lights"] else None)
+        if mode != self.light_mode:
+            self.light_mode = mode
+            self.light_at = t
+            self.light_from = self.light
+        elapsed = t - self.light_at
+        if fetching:
+            phase = (elapsed % LIGHT_PERIOD_MS) / LIGHT_PERIOD_MS
+            wave = (1 - math.cos(art.TAU * phase)) / 2
+            target = (LIGHT_PEAK * wave,) * 4
+        elif mode is None:
+            target = tc_lights.OFF
+        else:
+            target = tc_lights.weather(mode, t)
+        fade = (1 - math.cos(math.pi * min(1.0, elapsed / LIGHT_FADE_MS))) / 2
+        level = tuple(art.lerp(self.light_from[i], target[i], fade) for i in range(4))
+        if level != self.light:
+            badge.caselights(*level)
+            self.light = level
+
     # ---------------------------------------------------------------- input
 
     def read_buttons(self, t):
@@ -237,7 +271,11 @@ class App:
             self.start(True)
 
         if badge.pressed(BUTTON_A) and self.wx is not None:
-            store["units"] = "metric" if imperial() else "imperial"
+            if self.page == 5 and self.sub == 1 and self.anim is None and self.want is None:
+                store["weather_lights"] = not store["weather_lights"]
+                self.say("Weather lights on" if store["weather_lights"] else "Weather lights off", t)
+            else:
+                store["units"] = "metric" if imperial() else "imperial"
             save()
 
         if badge.pressed(BUTTON_C) and PLACES:
@@ -310,6 +348,7 @@ class App:
         ctx.source = "IP address" if self.loc == 0 else "Saved place"
         ctx.ssid = SSID
         ctx.battery = self.battery
+        ctx.weather_lights = store["weather_lights"]
         if self.stale:
             ctx.updated = "Saved copy"
         else:
@@ -362,21 +401,27 @@ class App:
         clock = None
         if not self.stale:
             clock = td.clock(wx.clock + (t - self.fetched) / 60000.0, H24)
-        pg.header(wx.place["name"], clock, self.battery)
+        pg.header(wx.place["name"], clock, self.battery, self.signal)
         pg.dots(shown, N_PAGES, self.sub > 0)
         nxt = None
         if PLACES:
             nxt = self.place_name((self.loc + 1) % (len(PLACES) + 1))
         pg.hints(imperial(), self.job is not None or self.start_at is not None, self.failed, nxt, t,
-                 self.toast_msg, t - self.toast_at)
+                 self.toast_msg, t - self.toast_at, self.page == 5 and self.sub == 1 and self.anim is None)
 
     def update(self):
         t = badge.ticks
         if t - self.battery_at > 10000:
             self.battery_at = t
             self.battery = badge.battery_level()
+        was_fetching = self.job is not None
         self.read_buttons(t)
         self.step(t)
+        fetching = self.job is not None
+        self.update_lights(t, fetching)
+        if self.wx is not None and (t - self.signal_at >= SIGNAL_MS or (was_fetching and not fetching)):
+            self.signal_at = t
+            self.signal = tc_net.signal_bars()
         self.draw(t)
 
 
