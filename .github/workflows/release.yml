@@ -18,10 +18,10 @@ jobs:
           persist-credentials: false
 
       - name: Package the badge app
-        run: git archive --format=zip --output=tuftcast.zip --prefix=tuftcast/ --add-file=LICENSE --prefix= HEAD tuftcast/
+        run: git archive --format=zip --output=TuftCast.zip --prefix=TuftCast/ --add-file=LICENSE --prefix= HEAD TuftCast/
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" tuftcast.zip --verify-tag --generate-notes
+        run: gh release create "$TAG" TuftCast.zip --verify-tag --generate-notes

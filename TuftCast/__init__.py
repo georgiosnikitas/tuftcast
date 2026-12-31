@@ -1,4 +1,4 @@
-"""tuftcast: a weather station for the Badgeware Tufty 2350.
+"""TuftCast: a weather station for the Badgeware Tufty 2350.
 
 DOWN  next screen (hold for the previous one)
 UP    more on this screen: each screen has extra views to step through

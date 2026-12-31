@@ -14,7 +14,7 @@ import types
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP_DIR = os.path.join(ROOT, "tuftcast")
+APP_DIR = os.path.join(ROOT, "TuftCast")
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
 
@@ -108,7 +108,7 @@ def install_firmware():
 
 
 def load_app(places=None):
-    """Imports a fresh copy of tuftcast/__init__.py (it builds its App at import time)."""
+    """Imports a fresh copy of TuftCast/__init__.py (it builds its App at import time)."""
     badge = install_firmware()
     FakeState.saved = {}
     spec = importlib.util.spec_from_file_location("tuftcast_app", os.path.join(APP_DIR, "__init__.py"))

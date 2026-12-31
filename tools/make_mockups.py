@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Renders every tuftcast screen to a PNG in mockups/.
+"""Renders every TuftCast screen to a PNG in mockups/.
 
-It runs the real app code (tuftcast/__init__.py, tc_pages.py, tc_art.py) against
+It runs the real app code (TuftCast/__init__.py, tc_pages.py, tc_art.py) against
 a stand-in for the badge's drawing API that paints with Pillow, and feeds it a
 made-up forecast, so the pictures always match the code.
 
@@ -28,7 +28,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP_DIR = os.path.join(ROOT, "tuftcast")
+APP_DIR = os.path.join(ROOT, "TuftCast")
 
 W = 320
 H = 240
